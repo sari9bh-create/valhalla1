@@ -1,8 +1,14 @@
 {
-  "name": "valhallav1",
+  "name": "valhalla1",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "triggers": {
     "crons": ["* * * * *"]
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "EVENTS_KV",
+      "id": "PUT_YOUR_KV_NAMESPACE_ID_HERE"
+    }
+  ]
 }
