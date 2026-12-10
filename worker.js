@@ -1,2628 +1,644 @@
-const DEFAULT_WEBHOOKS = {
-  arcadia: "https://discord.com/api/webhooks/1578859974279438386/ANS0YfahkdTvl8JQof7owc5ymmHbTUzmmh_YsAtBj4kV864aPR-W3TrbjQSd0e3iQK5j",
-  tank:    "https://discord.com/api/webhooks/1578859071350771904/sDwDrMNsihwTWGuK6dJ6Z34wESdlkpItc88qs4P6LRJQnvLJNUrIHsymrLlZ7kRKZDD8",
-  events:  "https://discord.com/api/webhooks/1578859676945219605/a7NRs-7vZXtHhnuK_6LtHDzvOTWw70HfRN4JNxefuHyR5YQYZy2Lmr-B_4iUzMM3sYjd",
-  siege:   "https://discord.com/api/webhooks/1578859676945219605/a7NRs-7vZXtHhnuK_6LtHDzvOTWw70HfRN4JNxefuHyR5YQYZy2Lmr-B_4iUzMM3sYjd",
-  gollion: "https://discord.com/api/webhooks/1578859676945219605/a7NRs-7vZXtHhnuK_6LtHDzvOTWw70HfRN4JNxefuHyR5YQYZy2Lmr-B_4iUzMM3sYjd",
-  turbo:   "https://discord.com/api/webhooks/1578859676945219605/a7NRs-7vZXtHhnuK_6LtHDzvOTWw70HfRN4JNxefuHyR5YQYZy2Lmr-B_4iUzMM3sYjd",
-  vs:      "https://discord.com/api/webhooks/1578859676945219605/a7NRs-7vZXtHhnuK_6LtHDzvOTWw70HfRN4JNxefuHyR5YQYZy2Lmr-B_4iUzMM3sYjd",
-  heart:   "https://discord.com/api/webhooks/1578859676945219605/a7NRs-7vZXtHhnuK_6LtHDzvOTWw70HfRN4JNxefuHyR5YQYZy2Lmr-B_4iUzMM3sYjd",
-  default: "https://discord.com/api/webhooks/1578859676945219605/a7NRs-7vZXtHhnuK_6LtHDzvOTWw70HfRN4JNxefuHyR5YQYZy2Lmr-B_4iUzMM3sYjd"
-};
+function renderDashboardHtml() {
+  return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>لوحة تحكم التحالف — فالهالا</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: #0f172a;
+    --card: #162033;
+    --card-2: #111a2b;
+    --border: #26344d;
+    --border-soft: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-2: #6366f1;
+    --green: #10b981;
+    --red: #ef4444;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 14px;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  h1, h2, h3, h4 { margin: 0 0 8px; font-weight: 700; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .err-box {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-top: 10px;
+    font-size: 13px;
+    display: none;
+  }
+  input, select, textarea, button {
+    font-family: inherit;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+  textarea { width: 100%; min-height: 110px; resize: vertical; }
+  button {
+    cursor: pointer;
+    background: var(--accent);
+    border: none;
+    font-weight: 700;
+    padding: 9px 15px;
+  }
+  button.green { background: var(--green); }
+  button.red { background: var(--red); }
+  button.amber { background: var(--amber); color: #0b1120; }
+  button.gray { background: #334155; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; background: var(--panel); padding: 8px; border-radius: 14px; border: 1px solid var(--border); }
+  .tab-btn { background: var(--card-2); color: var(--muted); }
+  .tab-btn.active { background: var(--accent); color: #fff; }
+  .badge { display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #1e293b; }
+  .badge.on { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+  .badge.off { background: rgba(239,68,68,0.18); color: #fca5a5; }
+  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .img-box { background: var(--card-2); border: 1px dashed var(--border); border-radius: 12px; padding: 10px; margin-top: 8px; }
+  .preview-img { max-height: 76px; max-width: 220px; border-radius: 8px; margin-top: 8px; display: block; object-fit: cover; }
+  .winner-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel" id="loginBox" style="max-width:440px;margin:40px auto">
+    <h2>🔐 تسجيل دخول لوحة التحكم</h2>
+    <p class="muted">أدخل اسم المستخدم وكلمة المرور للوصول إلى لوحة تحكم التحالف.</p>
+    <div class="row"><input type="text" id="loginUser" placeholder="اسم المستخدم" style="flex:1" /></div>
+    <div class="row"><input type="password" id="loginPass" placeholder="كلمة المرور" style="flex:1" /></div>
+    <div class="row"><button type="button" id="loginBtn" style="width:100%">دخول إلى اللوحة</button></div>
+    <div class="err-box" id="loginError"></div>
+  </div>
 
-const DEFAULT_AUTH = {
-  username: "admin",
-  password: "123"
-};
+  <div id="app" style="display:none">
+    <div class="panel topbar">
+      <div>
+        <h2>⚔️ لوحة تحكم فالهالا</h2>
+        <div class="muted">إدارة القنوات، الأقسام، المهام والرسائل، وقرعة قلب التحالف</div>
+      </div>
+      <div class="row" style="margin-top:0">
+        <button type="button" class="green" onclick="saveAll()">💾 حفظ كافة التعديلات</button>
+        <button type="button" class="gray" onclick="logout()">خروج</button>
+      </div>
+    </div>
 
-const DEFAULT_SECTIONS = {
-  arcadia: {
-    id: "arcadia",
-    name: "الغزو الأركادي",
-    title: "🚨 الغزو الأركادي",
-    color: 0xE74C3C,
-    enabled: true,
-    thumbnail: "",
-    image: ""
-  },
-  tank: {
-    id: "tank",
-    name: "غارة الخزان",
-    title: "🔵 غارة الخزان",
-    color: 0x3498DB,
-    enabled: true,
-    thumbnail: "",
-    image: ""
-  },
-  siege: {
-    id: "siege",
-    name: "حصار التحالف",
-    title: "🛡️ حصار التحالف",
-    color: 0xF1C40F,
-    enabled: true,
-    thumbnail: "",
-    image: ""
-  },
-  gollion: {
-    id: "gollion",
-    name: "فخ الغوليون",
-    title: "🔥 فخ الغوليون",
-    color: 0xE67E22,
-    enabled: true,
-    thumbnail: "",
-    image: ""
-  },
-  events: {
-    id: "events",
-    name: "قوة التحدي",
-    title: "⚡ قوة التحدي",
-    color: 0xF1C40F,
-    enabled: true,
-    thumbnail: "",
-    image: ""
-  },
-  turbo: {
-    id: "turbo",
-    name: "سلحفاة تيربو",
-    title: "🐢 سلحفاة تيربو",
-    color: 0x2ECC71,
-    enabled: true,
-    thumbnail: "",
-    image: ""
-  },
-  vs: {
-    id: "vs",
-    name: "تحدي vs",
-    title: "⚔️ تحدي vs",
-    color: 0x9B59B6,
-    enabled: true,
-    thumbnail: "",
-    image: ""
-  },
-  heart: {
-    id: "heart",
-    name: "قلب التحالف",
-    title: "❤️ قلب التحالف",
-    color: 0xFF4D6D,
-    enabled: true,
-    thumbnail: "",
-    image: ""
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="discord" onclick="switchTab('discord', this)">🔗 ديسكورد والقنوات</button>
+      <button type="button" class="tab-btn" data-tab="sections_hub" onclick="switchTab('sections_hub', this)">🗂️ الأقسام والرسائل</button>
+      <button type="button" class="tab-btn" data-tab="gollion" onclick="switchTab('gollion', this)">🔥 فخ الغوليون</button>
+      <button type="button" class="tab-btn" data-tab="heart" onclick="switchTab('heart', this)">❤️ قلب التحالف</button>
+      <button type="button" class="tab-btn" data-tab="account" onclick="switchTab('account', this)">🔑 الحساب والجدولة</button>
+    </div>
+
+    <div id="tab-discord" class="tab-pane">
+      <div class="panel">
+        <div class="topbar">
+          <h3>🔗 إدارة القنوات والـ Webhooks</h3>
+          <button type="button" class="green" onclick="addChannel()">+ إضافة قناة جديدة</button>
+        </div>
+        <div id="channelsList" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <div id="tab-sections_hub" class="tab-pane" style="display:none">
+      <div class="panel">
+        <div class="topbar">
+          <h3>🗂️ الأقسام والرسائل</h3>
+          <div class="row" style="margin-top:0">
+            <select id="activeSectionSelect" onchange="onSelectActiveSection(this.value)"></select>
+            <button type="button" class="green" onclick="addSection()">+ قسم جديد</button>
+            <button type="button" class="amber" onclick="toggleActiveSection()">تشغيل / إيقاف</button>
+            <button type="button" class="red" onclick="deleteActiveSection()">حذف القسم</button>
+          </div>
+        </div>
+        <div id="stickySectionCardEditor" class="card" style="margin-top:12px"></div>
+        <div class="topbar" style="margin-top:12px">
+          <h4>📋 رسائل القسم (<span id="sectionTasksCount">0</span>)</h4>
+          <button type="button" class="green" onclick="addTaskToActiveSection()">+ إضافة رسالة</button>
+        </div>
+        <div id="sectionTasksList" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div id="tab-gollion" class="tab-pane" style="display:none">
+      <div class="panel">
+        <div class="topbar">
+          <h3>🔥 رسائل فخ الغوليون (<span id="gollionCount">0</span>)</h3>
+          <button type="button" class="green" onclick="addGollion()">+ إضافة رسالة</button>
+        </div>
+        <div id="gollionList" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <div id="tab-heart" class="tab-pane" style="display:none">
+      <div class="panel">
+        <div class="topbar">
+          <h3>❤️ قلب التحالف — القرعة</h3>
+          <div class="row" style="margin-top:0">
+            <button type="button" class="amber" onclick="drawHeartNow(false)">🎲 سحب (حفظ فقط)</button>
+            <button type="button" class="green" onclick="drawHeartNow(true)">🎲 سحب وإرسال</button>
+          </div>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="heartEnabled" /> تفعيل القرعة</label>
+          <span>الإزاحة (دقيقة):</span>
+          <input type="number" id="heartOffset" style="width:95px" />
+          <span>تكرار نفاد الأسماء (دقيقة):</span>
+          <input type="number" id="heartEmptyInterval" style="width:95px" />
+          <span>قناة التنبيه:</span>
+          <select id="heartEmptyChannelId"></select>
+        </div>
+        <div class="row">
+          <div style="flex:1;min-width:280px">
+            <h4>قائمة الأسماء — اسم في كل سطر (<span id="heartPoolCount">0</span>)</h4>
+            <textarea id="heartPoolText"></textarea>
+          </div>
+          <div style="flex:1;min-width:280px">
+            <h4>رسالة الفوز ({name})</h4>
+            <textarea id="heartWinTemplate"></textarea>
+          </div>
+        </div>
+        <div class="row">
+          <div style="flex:1;min-width:250px" id="heartThumbEditor"></div>
+          <div style="flex:1;min-width:250px" id="heartImageEditor"></div>
+        </div>
+        <div style="margin-top:12px">
+          <h4>سجل الفائزين (<span id="heartWinnersCount">0</span>)</h4>
+          <div id="heartWinnersList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-account" class="tab-pane" style="display:none">
+      <div class="panel">
+        <h3>🔑 الحساب والجدولة</h3>
+        <div class="row">
+          <label>اسم المستخدم:</label><input type="text" id="authUser" />
+          <label>كلمة المرور:</label><input type="password" id="authPass" />
+        </div>
+        <div class="row">
+          <label>بداية الغوليون (ISO):</label><input type="text" id="gollionStart" style="width:280px" />
+        </div>
+        <div class="row"><button type="button" class="green" onclick="saveAll()">💾 حفظ</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.onerror = function(msg, url, line) {
+  const box = document.getElementById("loginError");
+  if (box) {
+    box.style.display = "block";
+    box.textContent = "خطأ في الصفحة: " + msg + " (السطر " + line + ")";
   }
 };
 
-const DEFAULT_CHANNELS = [
-  { id: "ch_arcadia", name: "قناة الغزو الأركادي", webhook: DEFAULT_WEBHOOKS.arcadia, sectionId: "arcadia", taskId: "", enabled: true },
-  { id: "ch_tank",    name: "قناة غارة الخزان",    webhook: DEFAULT_WEBHOOKS.tank,    sectionId: "tank",    taskId: "", enabled: true },
-  { id: "ch_siege",   name: "قناة حصار التحالف",   webhook: DEFAULT_WEBHOOKS.siege,   sectionId: "siege",   taskId: "", enabled: true },
-  { id: "ch_gollion", name: "قناة فخ الغوليون",   webhook: DEFAULT_WEBHOOKS.gollion, sectionId: "gollion", taskId: "", enabled: true },
-  { id: "ch_events",  name: "قناة قوة التحدي",     webhook: DEFAULT_WEBHOOKS.events,  sectionId: "events",  taskId: "", enabled: true },
-  { id: "ch_turbo",   name: "قناة سلحفاة تيربو",   webhook: DEFAULT_WEBHOOKS.turbo,   sectionId: "turbo",   taskId: "", enabled: true },
-  { id: "ch_vs",      name: "قناة تحدي vs",        webhook: DEFAULT_WEBHOOKS.vs,      sectionId: "vs",      taskId: "", enabled: true },
-  { id: "ch_heart",   name: "قلب التحالف",         webhook: DEFAULT_WEBHOOKS.heart,   sectionId: "heart",   taskId: "", enabled: true }
-];
+let USER = "";
+let PASS = "";
+let CFG = null;
+let ACTIVE_SECTION_ID = "arcadia";
+const DAY_NAMES = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
-const DEFAULT_HEART_CONFIG = {
-  enabled: true,
-  offsetFromGollionStart: 890,
-  emptyAlertIntervalMinutes: 300,
-  emptyAlertChannelId: "ch_heart",
-  pool: [],
-  winners: [],
-  lastDrawCycle: null,
-  emptyCycleStartedAt: null,
-  lastEmptyAlertAt: null,
-  thumbnail: "",
-  image: "",
-  winTemplate: "❤️ ألف مبروك يا قلب التحالف للبطل/ة: {name}!\nتم اختيارك اليوم لتحمل علامة «قلب التحالف» المميزة تقديراً لحضورك وتفاعلك.\nندعو جميع الأعضاء في اللعبة لدعمه باللايكات والورود والهدايا والتفاعل.\nألف مبروك مجدداً وبالتوفيق للجميع في إسعاد أبطالنا!"
-};
-
-const DEFAULT_CONFIG = {
-  auth: DEFAULT_AUTH,
-  gollionStart: "2026-12-09T06:00:00+03:00",
-  webhooks: DEFAULT_WEBHOOKS,
-  sections: DEFAULT_SECTIONS,
-  channels: DEFAULT_CHANNELS,
-  allianceHeart: DEFAULT_HEART_CONFIG,
-  gollionMessages: [
-    {
-      id: "g1",
-      taskName: "فخ الغوليون — إعلان اليوم",
-      enabled: true,
-      offset: 0,
-      channel: "gollion",
-      thumbnail: "",
-      image: "",
-      text: "☀️ اليوم موعدنا المشتعل مع فخ الغوليون!\nصباح الحماس والقوة لجميع المشاركين.\nجهّزوا قواتكم وتشكيلاتكم الأساسية من وقت مبكر.\nتابعوا التنبيهات أولاً بأول لنحقق أقوى أداء وتنسيق جماعي."
-    },
-    {
-      id: "g2",
-      taskName: "فخ الغوليون — التبرع",
-      enabled: true,
-      offset: 120,
-      channel: "gollion",
-      thumbnail: "",
-      image: "",
-      text: "🎁 تذكير مهم بالتبرع لفخ الغوليون اليوم!\nلا تفوّتوا دعم الفعالية عبر التبرع في الوقت المناسب.\nمشاركتكم ترفع مستوى القوة وتضاعف الجوائز للجميع.\nكل مساهمة تصنع فرقاً حقيقياً في نتيجة الجولة."
-    },
-    {
-      id: "g3",
-      taskName: "فخ الغوليون — قبل البداية بـ 20 دقيقة",
-      enabled: true,
-      offset: 880,
-      channel: "gollion",
-      thumbnail: "",
-      image: "",
-      text: "⏳ باقي 20 دقيقة فقط على بداية فخ الغوليون الساعة 09:00 مساءً!\nادخلوا اللعبة الآن وراجعوا جاهزية التشكيلات والقوات.\nتأكدوا من وجودكم في مواقعكم قبل فتح الفعالية بوقت كافٍ.\nنستعد جميعاً للانطلاق بأقصى قوة فور بدء المواجهة."
-    },
-    {
-      id: "g4",
-      taskName: "فخ الغوليون — البداية",
-      enabled: true,
-      offset: 900,
-      channel: "gollion",
-      thumbnail: "",
-      image: "",
-      text: "🚀🔥 بدأ الآن فخ الغوليون الساعة 09:00 مساءً!\nانطلقوا بالحشود والهجمات الجماعية فوراً دون تأخير.\nالتزموا بتعليمات القيادة وحافظوا على سرعة الاستجابة.\nحطّموا الأرقام القياسية لتحقيق أعلى ضرر وأفضل الجوائز."
-    },
-    {
-      id: "g5",
-      taskName: "فخ الغوليون — النهاية",
-      enabled: true,
-      offset: 930,
-      channel: "gollion",
-      thumbnail: "",
-      image: "",
-      text: "🎉🏁 انتهى فخ الغوليون الساعة 09:30 مساءً!\nأبدعتم بحضوركم وتفاعلكم وحشودكم القوية طوال الجولة.\nيعطيكم ألف عافية على روحكم العالية وتعاونكم المميز.\nننتظركم في الجولة القادمة بكل حماس وقوة."
-    }
-  ],
-  weeklyMessages: [
-    {
-      id: "m1",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [1],
-      times: ["02:30"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "🛡️ تذكير سريع بخصوص حصار التحالف!\nيرجى إنهاء مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nالتزامكم المبكر يسهّل التنسيق ويضمن أفضل النتائج.\nيعطيكم العافية على تعاونكم المستمر وحرصكم الدائم."
-    },
-    {
-      id: "m2",
-      taskName: "قوة التحدي — ترقية البطل",
-      enabled: true,
-      days: [1],
-      times: ["03:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «ترقية البطل» ضمن قوة التحدي!\nاستغلوا موارد الترقية المتوفرة لديكم لرفع نقاط المهمة.\nركّزوا على الأبطال الأساسيين لتحقيق أقصى فائدة وتقدم.\nبالتوفيق للجميع في حصد أعلى النقاط."
-    },
-    {
-      id: "m3",
-      taskName: "سلحفاة تيربو — المرحلة 1",
-      enabled: true,
-      days: [1],
-      times: ["03:01"],
-      channel: "turbo",
-      thumbnail: "",
-      image: "",
-      text: "🐢 بدأت المرحلة 1 من سلحفاة تيربو!\nنقاط المرحلة: شظايا عتاد البطل المميز - ترقية معدات البطل - تحسين عتاد البطل - مطارق إعادة التشكيل - مراسي إعادة التشكيل - تدريب/ترقية القوات.\nنسّقوا استخدام مواردكم بذكاء لتحقيق أفضل إنجاز في المرحلة.\nنتمنى للجميع جولة موفقة ونتائج مميزة."
-    },
-    {
-      id: "m4",
-      taskName: "تحدي VS — اليوم الأول",
-      enabled: true,
-      days: [1],
-      times: ["03:02"],
-      channel: "vs",
-      thumbnail: "",
-      image: "",
-      text: "⚔️ بدأ اليوم الأول من تحدي VS!\nنقاط اليوم: استهلاك طاقة الزعيم - إكمال المهام الاستخباراتية - استهلاك بقايا العتاد - شظايا عتاد البطل المميز.\nانطلقوا من بداية اليوم لتعزيز رصيد النقاط في المواجهة.\nكل نقطة إضافية تقرّبنا من حسم التحدي لصالحنا."
-    },
-    {
-      id: "m5",
-      taskName: "قوة التحدي — تشييد المستوطنة",
-      enabled: true,
-      days: [1],
-      times: ["07:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تشييد المستوطنة» ضمن قوة التحدي!\nباشروا بأعمال البناء والتطوير للاستفادة من توقيت المهمة.\nرتّبوا أولويات التشييد والتسريعات لرفع النقاط بكفاءة.\nنتمنى لكم تقدماً سريعاً وإنجازاً موفقاً."
-    },
-    {
-      id: "m6",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [1],
-      times: ["10:30"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "☀️ صباح الخير؛ نذكّركم بمهام حصار التحالف اليوم!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nالمتابعة المستمرة تعزز الجاهزية وتمنع تأخر التنفيذ.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m7",
-      taskName: "قوة التحدي — الزعيم مجموعة",
-      enabled: true,
-      days: [1],
-      times: ["11:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «الزعيم مجموعة» ضمن قوة التحدي!\nشاركوا في الهجمات الجماعية والتنسيق مع المجموعة.\nالتعاون في هذا التوقيت يرفع النقاط ويحقق أفضل عائد.\nبالتوفيق للجميع في الجولة الحالية."
-    },
-    {
-      id: "m8",
-      taskName: "قوة التحدي — بحث بشأن التقنية",
-      enabled: true,
-      days: [1],
-      times: ["15:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «بحث بشأن التقنية» ضمن قوة التحدي!\nفعّلوا الأبحاث العلمية المناسبة لزيادة نقاط المهمة.\nاختيار التقنيات المؤثرة يدعم القوة العامة على المدى الطويل.\nنتمنى لكم توفيقاً مستمراً وتقدماً واضحاً."
-    },
-    {
-      id: "m9",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [1],
-      times: ["15:30"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "⚡ مستمرون في متابعة حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nلا تتركوا المهام حتى اللحظات الأخيرة لتفادي أي ضغط.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m10",
-      taskName: "قوة التحدي — تحسين المعدات",
-      enabled: true,
-      days: [1],
-      times: ["19:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تحسين المعدات» ضمن قوة التحدي!\nركّزوا على تطوير وتحسين المعدات لرفع نقاط هذه الجولة.\nتحسين العتاد يقوّي صفوفكم في المواجهات القادمة أيضاً.\nبالتوفيق للجميع في تحقيق أفضل النتائج."
-    },
-    {
-      id: "m11",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [1],
-      times: ["20:15"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "⏰ تذكير مهم بخصوص حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nتأكيد إنجازكم الآن يضمن اكتمال المشاركة بنجاح.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m12",
-      taskName: "قوة التحدي — نمو وحش البيهيموث",
-      enabled: true,
-      days: [1],
-      times: ["23:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «نمو وحش البيهيموث» ضمن قوة التحدي!\nاستثمروا موارد تطوير البيهيموث خلال فترة المهمة.\nرفع مستوى الوحش يمنح دعماً قوياً ونقاطاً مميزة.\nنتمنى لكم جولة موفقة ونتائج رائعة."
-    },
-
-    {
-      id: "m13",
-      taskName: "قوة التحدي — تشييد المستوطنة",
-      enabled: true,
-      days: [2],
-      times: ["03:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تشييد المستوطنة» ضمن قوة التحدي!\nانطلقوا في ترقية المنشآت واستثمار التسريعات المناسبة.\nالتنظيم الجيد يرفع النقاط دون إهدار للموارد.\nبالتوفيق للجميع في هذه الجولة."
-    },
-    {
-      id: "m14",
-      taskName: "سلحفاة تيربو — المرحلة 2",
-      enabled: true,
-      days: [2],
-      times: ["03:01"],
-      channel: "turbo",
-      thumbnail: "",
-      image: "",
-      text: "⚡🐢 انطلقت المرحلة 2 من سلحفاة تيربو!\nنقاط المرحلة: تسريعات البناء - علامات الحيوانات الأليفة (الأسطورية / الملحمية / النادرة) - ترقية الحيوانات الأليفة.\nاستثمروا العناصر المحددة للمرحلة بدقة لرفع نقاطكم.\nنتمنى للجميع أداءً مميزاً وتقدماً مستمراً."
-    },
-    {
-      id: "m15",
-      taskName: "تحدي VS — اليوم الثاني",
-      enabled: true,
-      days: [2],
-      times: ["03:02"],
-      channel: "vs",
-      thumbnail: "",
-      image: "",
-      text: "🚚⚔️ بدأ اليوم الثاني من تحدي VS!\nنقاط اليوم: علامات الحيوانات الأليفة (الأسطورية / الملحمية / النادرة) - توت العسل - مزيج الفواكه - حلى الغيمة - الولائم الفاخرة للحيوانات الأليفة - تسريع التشييد - زيادة القوة من البناء - إرسال الشاحنات من فئة A - مهام الإرسال الحرج (فئة S).\nاحرصوا على إتمام المهام والشاحنات عالية الفئة لتعزيز النقاط.\nمعاً نواصل المنافسة بقوة لتحقيق الفوز."
-    },
-    {
-      id: "m16",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [2],
-      times: ["04:00"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "🛡️ تذكير سريع بخصوص حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nالإنجاز المبكر يخفف الضغط ويسهّل المتابعة الإدارية.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m17",
-      taskName: "قوة التحدي — الزعيم مجموعة",
-      enabled: true,
-      days: [2],
-      times: ["07:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «الزعيم مجموعة» ضمن قوة التحدي!\nتعاونوا مع المجموعة في الهجمات الجماعية المحددة.\nالمشاركة الفعالة تضاعف النقاط وتدعم الترتيب.\nبالتوفيق للجميع في هذه الجولة."
-    },
-    {
-      id: "m18",
-      taskName: "غارة الخزان — تذكير التسجيل",
-      enabled: true,
-      days: [2],
-      times: ["09:00"],
-      channel: "tank",
-      thumbnail: "",
-      image: "",
-      text: "🌅 صباح الخير! تذكير لكل من لم يسجّل بعد في غارة الخزان بإرسال بياناته في قناة التسجيل:\nالاسم في اللعبة\nقوة الفيلق الأول\nقوة الفيلق الثاني\nملاحظة: آخر وقت للتسجيل هو يوم الجمعة الساعة 08:00 مساءً، وبعدها لن يُقبل أي تسجيل."
-    },
-    {
-      id: "m19",
-      taskName: "قوة التحدي — بحث بشأن التقنية",
-      enabled: true,
-      days: [2],
-      times: ["11:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «بحث بشأن التقنية» ضمن قوة التحدي!\nواصلوا تطوير الأبحاث التقنية لجمع نقاط المهمة.\nالتقدم البحثي يعزز قوة الحسابات ويخدم كافة الفعاليات.\nنتمنى لكم جولة موفقة ونتائج طيبة."
-    },
-    {
-      id: "m20",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [2],
-      times: ["11:15"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "🔥 نذكّركم بإتمام مهام حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nالتزام الجميع يعكس قوة التنظيم والانضباط.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m21",
-      taskName: "قوة التحدي — تحسين المعدات",
-      enabled: true,
-      days: [2],
-      times: ["15:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تحسين المعدات» ضمن قوة التحدي!\nاستغلوا فترة المهمة في تحسين وترقية المعدات.\nتطوير العتاد يمنحكم أفضلية واضحة في المعارك والفعاليات.\nبالتوفيق للجميع في حصد أعلى النقاط."
-    },
-    {
-      id: "m22",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [2],
-      times: ["17:00"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "⏳ لا تؤجلوا مهام حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nإنجاز المهمة الآن يجنّبكم أي تأخير في نهاية اليوم.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m23",
-      taskName: "قوة التحدي — نمو وحش البيهيموث",
-      enabled: true,
-      days: [2],
-      times: ["19:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «نمو وحش البيهيموث» ضمن قوة التحدي!\nركّزوا على ترقية وتطوير وحش البيهيموث خلال هذه الجولة.\nالنقاط المكتسبة هنا تدعم تقدمكم وتقوّي قدراتكم.\nنتمنى لكم توفيقاً مستمراً."
-    },
-    {
-      id: "m24",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [2],
-      times: ["22:00"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "🌙 تذكير أخير لليوم بخصوص حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nنأمل من الجميع استكمال المطلوب قبل إغلاق الفترة.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m25",
-      taskName: "قوة التحدي — ترقية البطل",
-      enabled: true,
-      days: [2],
-      times: ["23:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «ترقية البطل» ضمن قوة التحدي!\nباشروا بترقية الأبطال وتوزيع الموارد بالشكل الأنسب.\nرفع مستوى الأبطال يعزز فاعلية التشكيلات في مختلف المهام.\nبالتوفيق للجميع في تحقيق نتيجة قوية."
-    },
-
-    {
-      id: "m26",
-      taskName: "قوة التحدي — الزعيم مجموعة",
-      enabled: true,
-      days: [3],
-      times: ["03:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «الزعيم مجموعة» ضمن قوة التحدي!\nانضموا إلى الهجمات الجماعية والتنسيق مع الفريق.\nالعمل الجماعي في الموعد يرفع النقاط بسرعة وكفاءة.\nنتمنى لكم جولة ناجحة ومثمرة."
-    },
-    {
-      id: "m27",
-      taskName: "سلحفاة تيربو — المرحلة 3",
-      enabled: true,
-      days: [3],
-      times: ["03:01"],
-      channel: "turbo",
-      thumbnail: "",
-      image: "",
-      text: "🔬🐢 بدأت المرحلة 3 من سلحفاة تيربو!\nنقاط المرحلة: خلايا وحش البيهيموث - مصل وحش البيهيموث - البروتين الحيوي (باستثناء الحصري) - تسريع الأبحاث.\nاستخدموا موارد الأبحاث والبيهيموث المخصصة للمرحلة بتركيز.\nبالتوفيق للجميع في حصد نقاط المرحلة."
-    },
-    {
-      id: "m28",
-      taskName: "تحدي VS — اليوم الثالث",
-      enabled: true,
-      days: [3],
-      times: ["03:02"],
-      channel: "vs",
-      thumbnail: "",
-      image: "",
-      text: "🧬⚔️ بدأ اليوم الثالث من تحدي VS!\nنقاط اليوم: تسريع البحث العلمي - زيادة القوة من البحث - ميداليات الصدام - إكمال المهام الاستخباراتية - خبرة وحش البيهيموث - خلايا وحش البيهيموث - البروتين الحيوي (باستثناء الحصري).\nاستثمروا الأبحاث والمهام الاستخباراتية والبيهيموث لرفع النقاط.\nنواصل العمل بروح الفريق لتحقيق التفوق."
-    },
-    {
-      id: "m29",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [3],
-      times: ["03:45"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "🛡️ تذكير مبكر بخصوص حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nالتحضير المبكر يمنحكم وقتاً كافياً لإتمام المطلوب بدقة.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m30",
-      taskName: "قوة التحدي — بحث بشأن التقنية",
-      enabled: true,
-      days: [3],
-      times: ["07:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «بحث بشأن التقنية» ضمن قوة التحدي!\nاستمروا في إنجاز الأبحاث التقنية لزيادة نقاط المهمة.\nكل ترقية تقنية تضيف قوة ونقاطاً مفيدة.\nنتمنى لكم تقدماً مستمراً."
-    },
-    {
-      id: "m31",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [3],
-      times: ["08:45"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "☀️ صباح الخير؛ نذكّركم بمهام حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nنثق بالتزامكم وحرصكم على إتمام المهام في وقتها.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m32",
-      taskName: "قوة التحدي — تحسين المعدات",
-      enabled: true,
-      days: [3],
-      times: ["11:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تحسين المعدات» ضمن قوة التحدي!\nركّزوا على تحسين وتطوير المعدات خلال فترة المهمة.\nالاهتمام بالعتاد يعزز القوة القتالية ويرفع النقاط.\nبالتوفيق للجميع في هذه الجولة."
-    },
-    {
-      id: "m33",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [3],
-      times: ["14:15"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "⚔️ تذكير سريع بخصوص حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nمتابعتكم المستمرة تحافظ على الجاهزية.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m34",
-      taskName: "قوة التحدي — نمو وحش البيهيموث",
-      enabled: true,
-      days: [3],
-      times: ["15:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «نمو وحش البيهيموث» ضمن قوة التحدي!\nواصلوا تطوير وحش البيهيموث واستثمار الموارد المخصصة.\nزيادة نمو الوحش تعزز القوة وتمنح نقاطاً مهمة.\nنتمنى لكم جولة موفقة ونتائج مميزة."
-    },
-    {
-      id: "m35",
-      taskName: "قوة التحدي — ترقية البطل",
-      enabled: true,
-      days: [3],
-      times: ["19:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «ترقية البطل» ضمن قوة التحدي!\nاستغلوا المهمة في ترقية الأبطال ورفع نقاطكم.\nاختيار الأبطال المناسبين يعطي أفضل نتيجة للتشكيلات.\nبالتوفيق للجميع في حصد النقاط."
-    },
-    {
-      id: "m36",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [3],
-      times: ["19:30"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "🔥 تذكير مسائي بخصوص حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nنرجو من الجميع إنهاء مهامهم دون تأجيل.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m37",
-      taskName: "قوة التحدي — تشييد المستوطنة",
-      enabled: true,
-      days: [3],
-      times: ["23:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تشييد المستوطنة» ضمن قوة التحدي!\nباشروا بتطوير المنشآت واستخدام التسريعات الملائمة.\nالتشييد المنظم يدعم قوة المستوطنة ويرفع النقاط.\nنتمنى لكم توفيقاً وإنجازاً موفقاً."
-    },
-
-    {
-      id: "m38",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [4],
-      times: ["02:00"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "🛡️ تذكير مبكر بخصوص حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nالتزامكم منذ البداية يسهّل إتمام جميع المهام بهدوء.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m39",
-      taskName: "قوة التحدي — بحث بشأن التقنية",
-      enabled: true,
-      days: [4],
-      times: ["03:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «بحث بشأن التقنية» ضمن قوة التحدي!\nاستثمروا فترة المهمة في إنجاز الأبحاث التقنية.\nالأبحاث المتقدمة ترفع القوة وتزيد النقاط.\nبالتوفيق للجميع في هذه الجولة."
-    },
-    {
-      id: "m40",
-      taskName: "سلحفاة تيربو — المرحلة 4",
-      enabled: true,
-      days: [4],
-      times: ["03:01"],
-      channel: "turbo",
-      thumbnail: "",
-      image: "",
-      text: "🎯🐢 انطلقت المرحلة 4 من سلحفاة تيربو!\nنقاط المرحلة: قسائم التجنيد - الرموز المميزة للتجنيد (المتقدم / القياسي) - شظايا البطل (الأسطوري / الملحمي / النادر) - كتيبات مهارات الأبطال.\nركّزوا على عناصر التجنيد والأبطال والمهارات الخاصة بالمرحلة.\nنتمنى للجميع أداءً قوياً ونتائج مميزة."
-    },
-    {
-      id: "m41",
-      taskName: "تحدي VS — اليوم الرابع",
-      enabled: true,
-      days: [4],
-      times: ["03:02"],
-      channel: "vs",
-      thumbnail: "",
-      image: "",
-      text: "🛡️⚔️ بدأ اليوم الرابع من تحدي VS!\nنقاط اليوم: التجنيد (المستهدف / المتقدم / القياسي) - شظايا البطل (الأسطورية / الملحمية / النادرة) - كتب مهارات البطل.\nاستغلوا التجنيد وشظايا وكتب الأبطال لزيادة نقاط اليوم.\nنواصل الحماس والانضباط لدعم المواجهة في التحدي."
-    },
-    {
-      id: "m42",
-      taskName: "قوة التحدي — تحسين المعدات",
-      enabled: true,
-      days: [4],
-      times: ["07:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تحسين المعدات» ضمن قوة التحدي!\nباشروا بتحسين وترقية المعدات خلال توقيت المهمة.\nتطوير المعدات يدعم الأداء العام ويرفع النقاط.\nبالتوفيق للجميع في تحقيق أفضل النتائج."
-    },
-    {
-      id: "m43",
-      taskName: "غارة الخزان — تذكير التسجيل",
-      enabled: true,
-      days: [4],
-      times: ["09:00"],
-      channel: "tank",
-      thumbnail: "",
-      image: "",
-      text: "📌 تذكير مهم بالتسجيل في غارة الخزان عبر قناة التسجيل وإرسال:\nالاسم في اللعبة\nقوة الفيلق الأول\nقوة الفيلق الثاني\nملاحظة: آخر وقت للتسجيل هو يوم الجمعة الساعة 08:00 مساءً، وبعدها لن يُقبل أي تسجيل."
-    },
-    {
-      id: "m44",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [4],
-      times: ["09:30"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "☀️ صباح الخير؛ نذكّركم بمهام حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nحضوركم ومشاركتكم محل تقدير دائم من الجميع.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m45",
-      taskName: "قوة التحدي — نمو وحش البيهيموث",
-      enabled: true,
-      days: [4],
-      times: ["11:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «نمو وحش البيهيموث» ضمن قوة التحدي!\nاستمروا في تطوير وحش البيهيموث والاستفادة من نقاط المهمة.\nترقية الوحش تضيف قوة ملموسة لدعم النقاط.\nنتمنى لكم جولة موفقة."
-    },
-    {
-      id: "m46",
-      taskName: "قوة التحدي — ترقية البطل",
-      enabled: true,
-      days: [4],
-      times: ["15:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «ترقية البطل» ضمن قوة التحدي!\nركّزوا على ترقية الأبطال لتحصيل أعلى نقاط ممكنة.\nتطوير الأبطال يرفع جاهزية التشكيلات في كافة الأحداث.\nبالتوفيق للجميع في هذه الجولة."
-    },
-    {
-      id: "m47",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [4],
-      times: ["16:45"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "⏳ تذكير سريع بخصوص حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nاستكمال المهام الآن يضمن عدم تفويت أي نقطة.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m48",
-      taskName: "قوة التحدي — تشييد المستوطنة",
-      enabled: true,
-      days: [4],
-      times: ["19:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تشييد المستوطنة» ضمن قوة التحدي!\nاستغلوا المهمة في بناء وترقية المستوطنة بكفاءة.\nالتخطيط الجيد للتسريعات يمنحكم أفضل تقدم.\nنتمنى لكم توفيقاً مستمراً."
-    },
-    {
-      id: "m49",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [4],
-      times: ["21:45"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "🌟 تذكير ختامي لليوم بخصوص حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nشكراً لكل من بادر وأتمّ مهامه في الموعد.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m50",
-      taskName: "قوة التحدي — الزعيم مجموعة",
-      enabled: true,
-      days: [4],
-      times: ["23:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «الزعيم مجموعة» ضمن قوة التحدي!\nشاركوا في الهجمات الجماعية وتنسيق المجموعة.\nالتكاتف في الوقت المحدد يرفع النقاط بقوة.\nبالتوفيق للجميع في هذه الجولة."
-    },
-
-    {
-      id: "m51",
-      taskName: "قوة التحدي — تحسين المعدات",
-      enabled: true,
-      days: [5],
-      times: ["03:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تحسين المعدات» ضمن قوة التحدي!\nباشروا بتحسين وتطوير المعدات للاستفادة من المهمة.\nترقية العتاد تعزز القوة وتمنح نقاطاً مهمة.\nنتمنى لكم جولة مميزة ونتائج قوية."
-    },
-    {
-      id: "m52",
-      taskName: "سلحفاة تيربو — المرحلة 5",
-      enabled: true,
-      days: [5],
-      times: ["03:01"],
-      channel: "turbo",
-      thumbnail: "",
-      image: "",
-      text: "🛠️🐢 بدأت المرحلة 5 من سلحفاة تيربو!\nنقاط المرحلة: شظايا عتاد البطل المميز - الأجزاء العامة - المخططات الدقيقة - ترقية معدات البطل - تحسين عتاد البطل - مطارق إعادة التشكيل - مراسي إعادة التشكيل.\nركّزوا على ترقية وتحسين عتاد البطل وموارده المحددة.\nبالتوفيق للجميع في حصد نقاط المرحلة."
-    },
-    {
-      id: "m53",
-      taskName: "تحدي VS — اليوم الخامس",
-      enabled: true,
-      days: [5],
-      times: ["03:02"],
-      channel: "vs",
-      thumbnail: "",
-      image: "",
-      text: "🔥⚔️ بدأ اليوم الخامس من تحدي VS!\nنقاط اليوم: إكمال المهام الاستخباراتية - تسريع التشييد - تسريع البحث العلمي - تسريع تدريب/ترقية القوات - تسريع الشفاء - استهلاك بقايا العتاد - شظايا عتاد البطل المميز - المخططات الدقيقة - القطع العامة.\nاستثمروا التسريعات والمهام الاستخباراتية والعتاد لرفع النقاط.\nنواصل القوة والتركيز في هذا اليوم الحاسم."
-    },
-    {
-      id: "m54",
-      taskName: "قوة التحدي — نمو وحش البيهيموث",
-      enabled: true,
-      days: [5],
-      times: ["07:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «نمو وحش البيهيموث» ضمن قوة التحدي!\nاستمروا في تطوير وحش البيهيموث خلال فترة المهمة.\nرفع مستوى الوحش يقوّي قدراتكم ويدعم النقاط.\nنتمنى لكم توفيقاً مستمراً."
-    },
-    {
-      id: "m55",
-      taskName: "قوة التحدي — ترقية البطل",
-      enabled: true,
-      days: [5],
-      times: ["11:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «ترقية البطل» ضمن قوة التحدي!\nانطلقوا في ترقية الأبطال ورفع نقاط الجولة.\nالأبطال الأقوى يرفعون كفاءة الأداء في مختلف التحديات.\nبالتوفيق للجميع في تحقيق أفضل أداء."
-    },
-    {
-      id: "m56",
-      taskName: "قوة التحدي — تشييد المستوطنة",
-      enabled: true,
-      days: [5],
-      times: ["15:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تشييد المستوطنة» ضمن قوة التحدي!\nباشروا بأعمال البناء والتطوير واستثمار التسريعات.\nتنظيم التشييد يحقق تقدماً ثابتاً ونقاطاً جيدة.\nنتمنى لكم جولة موفقة."
-    },
-    {
-      id: "m57",
-      taskName: "غارة الخزان — تنبيه أخير للتسجيل",
-      enabled: true,
-      days: [5],
-      times: ["15:01"],
-      channel: "tank",
-      thumbnail: "",
-      image: "",
-      text: "⚠️ تنبيه أخير للتسجيل في غارة الخزان!\nنذكّر الجميع بسرعة التسجيل عبر قناة التسجيل بإرسال:\nالاسم في اللعبة\nقوة الفيلق الأول\nقوة الفيلق الثاني\nملاحظة: آخر وقت للتسجيل اليوم الجمعة الساعة 08:00 مساءً، وبعدها لن يُقبل أي تسجيل."
-    },
-    {
-      id: "m58",
-      taskName: "قوة التحدي — الزعيم مجموعة",
-      enabled: true,
-      days: [5],
-      times: ["19:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «الزعيم مجموعة» ضمن قوة التحدي!\nشاركوا في الهجمات الجماعية والتنسيق مع الأعضاء.\nالحضور الجماعي يرفع النقاط ويعزز روح الفريق.\nبالتوفيق للجميع في هذه الجولة."
-    },
-    {
-      id: "m59",
-      taskName: "غارة الخزان — إغلاق التسجيل",
-      enabled: true,
-      days: [5],
-      times: ["20:00"],
-      channel: "tank",
-      thumbnail: "",
-      image: "",
-      text: "🔒 تنبيه: انتهى وقت التسجيل لغارة الخزان!\nتم إغلاق باب التسجيل لهذا الأسبوع (الساعة 08:00 مساءً يوم الجمعة).\nلن يُقبل أي تسجيل جديد بعد هذا الوقت.\nنشكركم على التزامكم ونستعد للمواجهة القادمة."
-    },
-    {
-      id: "m60",
-      taskName: "قوة التحدي — بحث بشأن التقنية",
-      enabled: true,
-      days: [5],
-      times: ["23:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «بحث بشأن التقنية» ضمن قوة التحدي!\nاستثمروا فترة المهمة في ترقية الأبحاث التقنية.\nالأبحاث المستمرة تدعم القوة وتزيد نقاطكم.\nنتمنى لكم توفيقاً دائماً."
-    },
-
-    {
-      id: "m61",
-      taskName: "قوة التحدي — نمو وحش البيهيموث",
-      enabled: true,
-      days: [6],
-      times: ["03:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «نمو وحش البيهيموث» ضمن قوة التحدي!\nركّزوا على تطوير وحش البيهيموث خلال هذه الجولة.\nترقية الوحش تمنح دعماً قوياً ونقاطاً إضافية.\nبالتوفيق للجميع في حصد النقاط."
-    },
-    {
-      id: "m62",
-      taskName: "سلحفاة تيربو — المرحلة 6",
-      enabled: true,
-      days: [6],
-      times: ["03:01"],
-      channel: "turbo",
-      thumbnail: "",
-      image: "",
-      text: "🔥🐢 انطلقت المرحلة 6 من سلحفاة تيربو!\nنقاط المرحلة: خلايا وحش البيهيموث - مصل وحش البيهيموث - البروتين الحيوي (باستثناء الحصري) - شظايا البطل (الأسطوري / الملحمي / النادر) - كتيبات مهارات الأبطال - تسريعات البناء - تسريع الأبحاث.\nنسّقوا مواردكم بعناية لرفع نقاط المرحلة قبل نهايتها.\nنتمنى للجميع أداءً متميزاً ونتائج قوية."
-    },
-    {
-      id: "m63",
-      taskName: "تحدي VS — اليوم السادس (الأخير)",
-      enabled: true,
-      days: [6],
-      times: ["03:02"],
-      channel: "vs",
-      thumbnail: "",
-      image: "",
-      text: "🏆⚔️ بدأ اليوم السادس (الأخير) من تحدي VS!\nنقاط اليوم: إرسال الشاحنات من فئة A - مهام الإرسال الحرج (فئة S) - تسريع التشييد - تسريع البحث العلمي - تسريع تدريب/ترقية القوات - تسريع الشفاء - ميداليات الصدام - خبرة وحش البيهيموث - خلايا وحش البيهيموث - البروتين الحيوي (باستثناء الحصري) - التجنيد (المستهدف / المتقدم / القياسي) - شظايا البطل (الأسطورية / الملحمية / النادرة) - كتب مهارات البطل.\nهذا اليوم الختامي للتحدي؛ استثمروا كامل جاهزيتكم لحسم النتيجة بأعلى النقاط.\nمعاً لتحقيق الختام الأقوى."
-    },
-    {
-      id: "m64",
-      taskName: "قوة التحدي — ترقية البطل",
-      enabled: true,
-      days: [6],
-      times: ["07:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «ترقية البطل» ضمن قوة التحدي!\nباشروا بترقية الأبطال لتعزيز القوة ورفع النقاط.\nالتحضير الجيد يخدمكم في الغزو الأركادي والمواجهات اليوم.\nبالتوفيق للجميع في هذه الجولة."
-    },
-    {
-      id: "m65",
-      taskName: "الغزو الأركادي — إعلان اليوم",
-      enabled: true,
-      days: [6],
-      times: ["09:00"],
-      channel: "arcadia",
-      thumbnail: "",
-      image: "",
-      text: "☀️ اليوم موعدنا مع الغزو الأركادي!\nصباح الحماس والقوة والانضباط لجميع المشاركين.\nجهّزوا قواتكم وتشكيلاتكم ومواردكم من وقت مبكر.\nتابعوا التنبيهات المسائية أولاً بأول لنكتسح الميدان."
-    },
-    {
-      id: "m66",
-      taskName: "قوة التحدي — تشييد المستوطنة",
-      enabled: true,
-      days: [6],
-      times: ["11:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تشييد المستوطنة» ضمن قوة التحدي!\nاستغلوا توقيت المهمة في ترقية المنشآت واستخدام التسريعات.\nالتطوير المستمر يدعم قوة المستوطنة ويرفع النقاط.\nنتمنى لكم جولة موفقة."
-    },
-    {
-      id: "m67",
-      taskName: "قوة التحدي — الزعيم مجموعة",
-      enabled: true,
-      days: [6],
-      times: ["15:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «الزعيم مجموعة» ضمن قوة التحدي!\nانضموا إلى الهجمات الجماعية والتنسيق مع الفريق.\nالتعاون في الوقت المحدد يزيد النقاط بفاعلية.\nبالتوفيق للجميع في هذه الجولة."
-    },
-    {
-      id: "m68",
-      taskName: "قوة التحدي — بحث بشأن التقنية",
-      enabled: true,
-      days: [6],
-      times: ["19:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «بحث بشأن التقنية» ضمن قوة التحدي!\nواصلوا إنجاز الأبحاث العلمية لزيادة نقاط المهمة.\nالأبحاث المناسبة تدعم قوة الحسابات وتزيد من جاهزيتكم.\nنتمنى لكم توفيقاً مستمراً."
-    },
-    {
-      id: "m69",
-      taskName: "الغزو الأركادي — اقتراب التجمع",
-      enabled: true,
-      days: [6],
-      times: ["19:01"],
-      channel: "arcadia",
-      thumbnail: "",
-      image: "",
-      text: "⏰ اقترب وقت التجمع للغزو الأركادي!\nالتجمع اليوم الساعة 07:30 مساءً؛ كونوا في الموعد وبأعلى جاهزية.\nراجعوا التشكيلات والأوامر قبل موعد التجمع بوقت كافٍ.\nنريد حضوراً قوياً ومنظماً من الجميع."
-    },
-    {
-      id: "m70",
-      taskName: "الغزو الأركادي — بدء التجمع",
-      enabled: true,
-      days: [6],
-      times: ["19:30"],
-      channel: "arcadia",
-      thumbnail: "",
-      image: "",
-      text: "📍 بدأ الآن وقت التجمع للغزو الأركادي!\nحياكم الله جميعاً، ادخلوا اللعبة فوراً للتجمع والتنسيق.\nالتزامكم بالتجمع في موعده يسهّل توزيع الأدوار قبل الانتقال.\nنستعد جميعاً لخوض المعركة بروح عالية."
-    },
-    {
-      id: "m71",
-      taskName: "الغزو الأركادي — الاستعداد للانتقال",
-      enabled: true,
-      days: [6],
-      times: ["20:00"],
-      channel: "arcadia",
-      thumbnail: "",
-      image: "",
-      text: "⚡ استعدوا للانتقال عند انتهاء الكهرباء!\nخلوكم على أهبة الاستعداد للانطلاق والانتقال مباشرة فور انتهائها.\nابقوا متابعين للتعليمات لتنفيذ الانتقال دون أي تأخير.\nالجاهزية والسرعة أساس الانطلاقة القوية."
-    },
-    {
-      id: "m72",
-      taskName: "الغزو الأركادي — وقت الانتقال",
-      enabled: true,
-      days: [6],
-      times: ["20:10"],
-      channel: "arcadia",
-      thumbnail: "",
-      image: "",
-      text: "🚀 حان وقت الانتقال الآن!\nانطلقوا ونفّذوا الانتقال فوراً بكل حماس وانضباط.\nالتزموا بالتوزيع المحدد وحافظوا على سرعة التنفيذ.\nننطلق معاً نحو المواجهة بكل قوة."
-    },
-    {
-      id: "m73",
-      taskName: "الغزو الأركادي — باقي 10 دقائق",
-      enabled: true,
-      days: [6],
-      times: ["20:50"],
-      channel: "arcadia",
-      thumbnail: "",
-      image: "",
-      text: "⏳ باقي 10 دقائق فقط على بداية الغزو الأركادي!\nالعد التنازلي اشتعل؛ تأكدوا من جاهزية قواتكم ومواقعكم الآن.\nراجعوا التشكيلات وتأكدوا من وضوح الأوامر للجميع.\nثوانٍ قليلة ونبدأ الضربات بكل قوة."
-    },
-    {
-      id: "m74",
-      taskName: "الغزو الأركادي — البداية",
-      enabled: true,
-      days: [6],
-      times: ["21:00"],
-      channel: "arcadia",
-      thumbnail: "",
-      image: "",
-      text: "🔥 بدأ الآن الغزو الأركادي!\nانطلقوا بكل قوة وحماس وتنسيق ناري في الميدان.\nالتزموا بتوجيهات القيادة وحافظوا على ضغط مستمر.\nفالكم السيطرة والفوز الكاسح."
-    },
-    {
-      id: "m75",
-      taskName: "الغزو الأركادي — النهاية",
-      enabled: true,
-      days: [6],
-      times: ["23:00"],
-      channel: "arcadia",
-      thumbnail: "",
-      image: "",
-      text: "🏆 انتهى الغزو الأركادي!\nكفو على الحماس والالتزام والضربات القوية طوال المواجهة.\nيعطيكم ألف عافية على روحكم العالية وتعاونكم الأسطوري.\nأثبتم مرة أخرى قوة الأداء وتماسك الصفوف."
-    },
-    {
-      id: "m76",
-      taskName: "قوة التحدي — تحسين المعدات",
-      enabled: true,
-      days: [6],
-      times: ["23:01"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تحسين المعدات» ضمن قوة التحدي!\nاستثمروا فترة المهمة في تطوير وتحسين المعدات.\nتحسين العتاد يرفع القوة ويدعم نقاطكم في الجولة.\nبالتوفيق للجميع."
-    },
-
-    {
-      id: "m77",
-      taskName: "قوة التحدي — ترقية البطل",
-      enabled: true,
-      days: [0],
-      times: ["03:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «ترقية البطل» ضمن قوة التحدي!\nباشروا بترقية الأبطال وتوزيع الموارد بالشكل الأنسب.\nتطوير الأبطال يعزز التشكيلات ويرفع نقاط المهمة.\nبالتوفيق للجميع في هذه الجولة."
-    },
-    {
-      id: "m78",
-      taskName: "سلحفاة تيربو — المرحلة 7 (الأخيرة)",
-      enabled: true,
-      days: [0],
-      times: ["03:01"],
-      channel: "turbo",
-      thumbnail: "",
-      image: "",
-      text: "🏁🐢 بدأت المرحلة 7 (الأخيرة) من سلحفاة تيربو!\nنقاط المرحلة: شظايا عتاد البطل المميز - تسريعات البناء - تسريع الأبحاث - قسائم التجنيد - الرموز المميزة للتجنيد (المتقدم / القياسي) - شظايا البطل (الأسطوري / الملحمي / النادر) - كتيبات مهارات الأبطال - ترقية معدات البطل - تحسين عتاد البطل - مطارق إعادة التشكيل - مراسي إعادة التشكيل - خلايا وحش البيهيموث - مصل وحش البيهيموث - البروتين الحيوي (باستثناء الحصري) - الأجزاء العامة - المخططات الدقيقة - علامات الحيوانات الأليفة (الأسطورية / الملحمية / النادرة) - ترقية الحيوانات الأليفة - القضاء على المصابين والوحوش - جمع الموارد.\nهذه المرحلة الأخيرة؛ استثمروا مواردكم بتركيز لتحقيق أفضل ختام.\nنتمنى للجميع التوفيق والنجاح."
-    },
-    {
-      id: "m79",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [0],
-      times: ["03:02"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "🛡️ تذكير سريع بخصوص حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nالتزامكم المستمر يحافظ على قوة الأداء العام.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m80",
-      taskName: "قوة التحدي — تشييد المستوطنة",
-      enabled: true,
-      days: [0],
-      times: ["07:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تشييد المستوطنة» ضمن قوة التحدي!\nانطلقوا في بناء وتطوير المنشآت خلال فترة المهمة.\nاستثمار التسريعات بذكاء يرفع النقاط ويعزز التقدم.\nنتمنى لكم جولة موفقة."
-    },
-    {
-      id: "m81",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [0],
-      times: ["09:00"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "⚔️ لا تنسوا إتمام مهام حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nمشاركة الجميع تضمن إتمام المطلوب في أفضل صورة.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m82",
-      taskName: "قوة التحدي — الزعيم مجموعة",
-      enabled: true,
-      days: [0],
-      times: ["11:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «الزعيم مجموعة» ضمن قوة التحدي!\nشاركوا في الهجمات الجماعية والتنسيق مع المجموعة.\nالتعاون في موعد المهمة يمنح نقاطاً أفضل بكثير.\nبالتوفيق للجميع في هذه الجولة."
-    },
-    {
-      id: "m83",
-      taskName: "قوة التحدي — بحث بشأن التقنية",
-      enabled: true,
-      days: [0],
-      times: ["15:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «بحث بشأن التقنية» ضمن قوة التحدي!\nواصلوا ترقية الأبحاث التقنية لرفع نقاط الجولة.\nالتقدم في الأبحاث يعزز القوة على مختلف المستويات.\nنتمنى لكم توفيقاً مستمراً."
-    },
-    {
-      id: "m84",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [0],
-      times: ["16:00"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "⏳ تذكير سريع بخصوص حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nإنجازكم المبكر يسهّل المتابعة قبل المواعيد المسائية.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m85",
-      taskName: "قوة التحدي — تحسين المعدات",
-      enabled: true,
-      days: [0],
-      times: ["19:00"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «تحسين المعدات» ضمن قوة التحدي!\nركّزوا على تحسين وتطوير المعدات خلال وقت المهمة.\nترقية العتاد تدعم القوة وتزيد نقاطكم.\nبالتوفيق للجميع في تحقيق أفضل النتائج."
-    },
-    {
-      id: "m86",
-      taskName: "حصار التحالف",
-      enabled: true,
-      days: [0],
-      times: ["21:00"],
-      channel: "siege",
-      thumbnail: "",
-      image: "",
-      text: "🔥 تذكير مسائي بخصوص حصار التحالف!\nأنهوا مهامكم ومشاركاتكم قبل انتهاء الوقت المحدد.\nنأمل من الجميع إكمال مهامهم في الوقت المناسب.\nيعطيكم العافية على تعاونكم المستمر."
-    },
-    {
-      id: "m87",
-      taskName: "غارة الخزان — باقي ساعة",
-      enabled: true,
-      days: [0],
-      times: ["21:01"],
-      channel: "tank",
-      thumbnail: "",
-      image: "",
-      text: "⏰ باقي ساعة واحدة على بداية غارة الخزان!\nاستعدوا وتأكدوا من جاهزية تشكيلاتكم وقواتكم.\nموعد الانطلاق اليوم الساعة 10:00 مساءً.\nنريد حضور الجميع بكامل الجاهزية والتركيز."
-    },
-    {
-      id: "m88",
-      taskName: "غارة الخزان — باقي 10 دقائق",
-      enabled: true,
-      days: [0],
-      times: ["21:50"],
-      channel: "tank",
-      thumbnail: "",
-      image: "",
-      text: "⏳ باقي 10 دقائق على بداية غارة الخزان!\nادخلوا اللعبة الآن وكونوا على أهبة الاستعداد.\nتأكدوا من وجودكم في مواقعكم قبل فتح الغارة.\nدقائق قليلة ونبدأ المواجهة بكل قوة."
-    },
-    {
-      id: "m89",
-      taskName: "غارة الخزان — البداية",
-      enabled: true,
-      days: [0],
-      times: ["22:00"],
-      channel: "tank",
-      thumbnail: "",
-      image: "",
-      text: "🚀 بدأت الآن غارة الخزان!\nانطلقوا إلى ساحة المعركة بكل حماس وانضباط.\nركّزوا على الأهداف والتنسيق الجماعي لتحقيق الفوز.\nبالتوفيق للجميع في هذه الغارة."
-    },
-    {
-      id: "m90",
-      taskName: "غارة الخزان — النهاية",
-      enabled: true,
-      days: [0],
-      times: ["23:00"],
-      channel: "tank",
-      thumbnail: "",
-      image: "",
-      text: "🏁 انتهت غارة الخزان!\nيعطيكم ألف عافية جميعاً على الحضور والالتزام والأداء الرائع.\nشكراً لمجهودكم وتعاونكم المستمر داخل الميدان.\nننتظركم في التحديات القادمة بكل قوة."
-    },
-    {
-      id: "m91",
-      taskName: "قوة التحدي — نمو وحش البيهيموث",
-      enabled: true,
-      days: [0],
-      times: ["23:01"],
-      channel: "events",
-      thumbnail: "",
-      image: "",
-      text: "⚡ بدأت الآن مهمة «نمو وحش البيهيموث» ضمن قوة التحدي!\nاستثمروا موارد تطوير البيهيموث خلال فترة المهمة.\nترقية الوحش تعزز القوة وتمنح نقاطاً جيدة.\nنتمنى لكم جولة موفقة."
-    },
-    {
-      id: "m92",
-      taskName: "غارة الخزان — فتح التسجيل",
-      enabled: true,
-      days: [0],
-      times: ["23:05"],
-      channel: "tank",
-      thumbnail: "",
-      image: "",
-      text: "📝 فُتح التسجيل لغارة الخزان القادمة!\nسجّلوا عبر قناة التسجيل الخاصة بالحدث بإرسال البيانات التالية:\nالاسم في اللعبة\nقوة الفيلق الأول\nقوة الفيلق الثاني\nملاحظة: آخر وقت للتسجيل هو يوم الجمعة الساعة 08:00 مساءً، وبعدها لن يُقبل أي تسجيل."
-    }
-  ]
-};
-
-export default {
-  async scheduled(event, env, ctx) {
-    const cfg = await loadConfig(env);
-    const now = new Date();
-    const nowMs = now.getTime();
-    const riyadh = new Date(nowMs + 3 * 3600 * 1000);
-    const day = riyadh.getUTCDay();
-    const hh = String(riyadh.getUTCHours()).padStart(2, "0");
-    const mm = String(riyadh.getUTCMinutes()).padStart(2, "0");
-    const currentHM = `${hh}:${mm}`;
-
-    const queue = [];
-    let configDirty = false;
-
-    const startMs = new Date(cfg.gollionStart).getTime();
-    const diffMin = Math.floor((nowMs - startMs) / 60000);
-
-    if (diffMin >= 0) {
-      const cycleIndex = Math.floor(diffMin / 2880);
-      const cyclePos = diffMin % 2880;
-
-      for (const g of cfg.gollionMessages || []) {
-        if (g.enabled === false) continue;
-        const targetPos = ((Number(g.offset) % 2880) + 2880) % 2880;
-        if (cyclePos === targetPos) {
-          queue.push({
-            id: g.id || "",
-            channel: g.channel || "gollion",
-            text: g.text,
-            thumbnail: g.thumbnail || "",
-            image: g.image || ""
-          });
-        }
-      }
-
-      const heart = cfg.allianceHeart || DEFAULT_HEART_CONFIG;
-      const heartTargetPos = ((Number(heart.offsetFromGollionStart ?? 890) % 2880) + 2880) % 2880;
-      if (heart.enabled !== false && cyclePos === heartTargetPos && heart.lastDrawCycle !== cycleIndex) {
-        heart.lastDrawCycle = cycleIndex;
-        configDirty = true;
-
-        const pool = Array.isArray(heart.pool) ? [...heart.pool] : [];
-        if (pool.length > 0) {
-          heart.emptyCycleStartedAt = null;
-          heart.lastEmptyAlertAt = null;
-
-          const winIdx = Math.floor(Math.random() * pool.length);
-          const winnerName = String(pool[winIdx]).trim();
-          pool.splice(winIdx, 1);
-          heart.pool = pool;
-          heart.winners = Array.isArray(heart.winners) ? heart.winners : [];
-          heart.winners.unshift({
-            name: winnerName,
-            wonAt: now.toISOString(),
-            remainingAfterDraw: pool.length
-          });
-
-          const tpl = heart.winTemplate || DEFAULT_HEART_CONFIG.winTemplate;
-          const winText = tpl.replace(/\{name\}/g, winnerName);
-          queue.push({
-            id: "heart_win",
-            channel: "heart",
-            text: winText,
-            thumbnail: heart.thumbnail || "",
-            image: heart.image || ""
-          });
-        } else {
-          if (!heart.emptyCycleStartedAt) {
-            heart.emptyCycleStartedAt = nowMs;
-          }
-          heart.lastEmptyAlertAt = nowMs;
-          const emptyAlertTargets = resolveHeartEmptyAlertWebhooks(cfg, heart);
-          const emptyText = "⚠️ تنبيه: انتهت دورة القرعة لـ «قلب التحالف» ولم يتبقَّ أي أسماء في القائمة!\nيرجى الدخول إلى لوحة التحكم وإضافة أسماء جديدة حتى تستمر القرعة في الدورات القادمة.\nسيستمر هذا التذكير كل 5 ساعات لحين إضافة أسماء جديدة.";
-          for (const targetUrl of emptyAlertTargets) {
-            await sendDiscordAlert(cfg, targetUrl, {
-              id: "heart_empty",
-              channel: "heart",
-              text: emptyText,
-              thumbnail: heart.thumbnail || "",
-              image: heart.image || ""
-            });
-          }
-        }
-      }
-    }
-
-    const heartState = cfg.allianceHeart || DEFAULT_HEART_CONFIG;
-    const poolCount = Array.isArray(heartState.pool) ? heartState.pool.length : 0;
-    if (heartState.enabled !== false && poolCount === 0 && heartState.emptyCycleStartedAt) {
-      const intervalMs = (Number(heartState.emptyAlertIntervalMinutes) || 300) * 60000;
-      const lastAlert = Number(heartState.lastEmptyAlertAt || heartState.emptyCycleStartedAt);
-      if (nowMs - lastAlert >= intervalMs) {
-        heartState.lastEmptyAlertAt = nowMs;
-        configDirty = true;
-        const emptyAlertTargets = resolveHeartEmptyAlertWebhooks(cfg, heartState);
-        const repeatText = "🔔 تذكير (كل 5 ساعات): ما زالت قائمة أسماء «قلب التحالف» فارغة بعد انتهاء الدورة!\nيرجى إضافة أسماء جديدة في لوحة التحكم (كل سطر اسم) لاستئناف القرعة تلقائياً.";
-        for (const targetUrl of emptyAlertTargets) {
-          await sendDiscordAlert(cfg, targetUrl, {
-            id: "heart_empty_repeat",
-            channel: "heart",
-            text: repeatText,
-            thumbnail: heartState.thumbnail || "",
-            image: heartState.image || ""
-          });
-        }
-      }
-    }
-
-    for (const m of cfg.weeklyMessages || []) {
-      if (m.enabled === false) continue;
-      const matchesDay = m.days === "all" || (Array.isArray(m.days) && m.days.includes(day));
-      const matchesTime = Array.isArray(m.times) && m.times.includes(currentHM);
-      if (matchesDay && matchesTime) {
-        queue.push({
-          id: m.id || "",
-          channel: m.channel || "events",
-          text: m.text,
-          thumbnail: m.thumbnail || "",
-          image: m.image || ""
-        });
-      }
-    }
-
-    if (configDirty && env && env.EVENTS_KV) {
-      await env.EVENTS_KV.put("CONFIG", JSON.stringify(cfg));
-    }
-
-    for (let i = 0; i < queue.length; i++) {
-      const item = queue[i];
-      if (!isSectionEnabled(cfg, item.channel)) continue;
-      const targets = resolveTargetWebhooks(cfg, item.channel, item.id);
-      for (const targetUrl of targets) {
-        await sendDiscordAlert(cfg, targetUrl, item);
-      }
-      if (i < queue.length - 1) {
-        await sleep(60000);
-      }
-    }
-  },
-
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    const cfg = await loadConfig(env);
-
-    if (url.pathname === "/api/login" && request.method === "POST") {
-      const body = await request.json().catch(() => ({}));
-      const u = String(body.username || "").trim();
-      const p = String(body.password || "");
-      const auth = cfg.auth || DEFAULT_AUTH;
-      if (u === auth.username && p === auth.password) {
-        return new Response(JSON.stringify({ ok: true, username: auth.username }), {
-          headers: { "Content-Type": "application/json" }
-        });
-      }
-      return new Response(JSON.stringify({ ok: false, error: "Invalid credentials" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" }
-      });
-    }
-
-    if (url.pathname === "/api/config") {
-      if (!isAuthorized(request, url, cfg)) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-      }
-      if (request.method === "GET") {
-        return new Response(JSON.stringify(cfg), { headers: { "Content-Type": "application/json" } });
-      }
-      if (request.method === "POST") {
-        const body = await request.json();
-        const merged = normalizeConfig(body, cfg);
-        if (env && env.EVENTS_KV) {
-          await env.EVENTS_KV.put("CONFIG", JSON.stringify(merged));
-        }
-        return new Response(JSON.stringify({ ok: true, config: merged }), {
-          headers: { "Content-Type": "application/json" }
-        });
-      }
-    }
-
-    if (url.pathname === "/api/heart/draw" && request.method === "POST") {
-      if (!isAuthorized(request, url, cfg)) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-      }
-      const heart = cfg.allianceHeart || { ...DEFAULT_HEART_CONFIG };
-      const pool = Array.isArray(heart.pool) ? [...heart.pool] : [];
-      if (pool.length === 0) {
-        return new Response(JSON.stringify({ ok: false, error: "القائمة فارغة" }), {
-          status: 400,
-          headers: { "Content-Type": "application/json" }
-        });
-      }
-      const winIdx = Math.floor(Math.random() * pool.length);
-      const winnerName = String(pool[winIdx]).trim();
-      pool.splice(winIdx, 1);
-      heart.pool = pool;
-      heart.emptyCycleStartedAt = null;
-      heart.lastEmptyAlertAt = null;
-      heart.winners = Array.isArray(heart.winners) ? heart.winners : [];
-      heart.winners.unshift({
-        name: winnerName,
-        wonAt: new Date().toISOString(),
-        remainingAfterDraw: pool.length
-      });
-
-      const body = await request.json().catch(() => ({}));
-      if (body.sendToDiscord !== false) {
-        const tpl = heart.winTemplate || DEFAULT_HEART_CONFIG.winTemplate;
-        const winText = tpl.replace(/\{name\}/g, winnerName);
-        const targets = resolveTargetWebhooks(cfg, "heart", "heart_win");
-        for (const targetUrl of targets) {
-          await sendDiscordAlert(cfg, targetUrl, {
-            id: "heart_win",
-            channel: "heart",
-            text: winText,
-            thumbnail: heart.thumbnail || "",
-            image: heart.image || ""
-          });
-        }
-      }
-
-      if (env && env.EVENTS_KV) {
-        await env.EVENTS_KV.put("CONFIG", JSON.stringify(cfg));
-      }
-      return new Response(JSON.stringify({ ok: true, winner: winnerName, config: cfg }), {
-        headers: { "Content-Type": "application/json" }
-      });
-    }
-
-    if (url.pathname === "/api/test") {
-      if (!isAuthorized(request, url, cfg)) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-      }
-      const body = await request.json();
-      const ch = body.channel || "events";
-      const targets = resolveTargetWebhooks(cfg, ch, body.id || "");
-      for (const targetUrl of targets) {
-        await sendDiscordAlert(cfg, targetUrl, {
-          id: body.id || "",
-          channel: ch,
-          text: body.text || "رسالة اختبار من لوحة التحكم",
-          thumbnail: body.thumbnail || "",
-          image: body.image || ""
-        });
-      }
-      return new Response(JSON.stringify({ ok: true, sentTo: targets.length }));
-    }
-
-    return new Response(renderDashboardHtml(), {
-      headers: { "Content-Type": "text/html; charset=utf-8" }
-    });
-  }
-};
-
-function isAuthorized(request, url, cfg) {
-  const auth = cfg.auth || DEFAULT_AUTH;
-  const u = (request.headers.get("x-admin-user") || url.searchParams.get("user") || "").trim();
-  const p = request.headers.get("x-admin-pass") || url.searchParams.get("pass") || "";
-  return u === auth.username && p === auth.password;
+function showLoginError(txt) {
+  const box = document.getElementById("loginError");
+  box.style.display = "block";
+  box.textContent = txt;
 }
 
-function normalizeConfig(incoming, prevCfg) {
-  const base = prevCfg || DEFAULT_CONFIG;
-  const sections = incoming.sections && typeof incoming.sections === "object"
-    ? { ...DEFAULT_SECTIONS, ...incoming.sections }
-    : (base.sections || DEFAULT_SECTIONS);
+document.getElementById("loginBtn").addEventListener("click", login);
+document.getElementById("loginPass").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") login();
+});
 
-  const channels = Array.isArray(incoming.channels)
-    ? incoming.channels
-    : (base.channels || DEFAULT_CHANNELS);
-
-  const webhooks = { ...(base.webhooks || DEFAULT_WEBHOOKS) };
-  for (const ch of channels) {
-    if (ch && ch.enabled !== false && ch.webhook && ch.sectionId) {
-      webhooks[ch.sectionId] = ch.webhook.trim();
-    }
-  }
-  if (incoming.webhooks && typeof incoming.webhooks === "object") {
-    Object.assign(webhooks, incoming.webhooks);
-  }
-  if (webhooks.events && !webhooks.siege) webhooks.siege = webhooks.events;
-  if (webhooks.events && !webhooks.gollion) webhooks.gollion = webhooks.events;
-  if (webhooks.events && !webhooks.turbo) webhooks.turbo = webhooks.events;
-  if (webhooks.events && !webhooks.vs) webhooks.vs = webhooks.events;
-  if (webhooks.events && !webhooks.heart) webhooks.heart = webhooks.events;
-  if (webhooks.events && !webhooks.default) webhooks.default = webhooks.events;
-
-  const auth = {
-    username: String(incoming.auth?.username || base.auth?.username || DEFAULT_AUTH.username).trim() || DEFAULT_AUTH.username,
-    password: String(incoming.auth?.password || base.auth?.password || DEFAULT_AUTH.password) || DEFAULT_AUTH.password
-  };
-
-  const prevHeart = base.allianceHeart || DEFAULT_HEART_CONFIG;
-  const incHeart = incoming.allianceHeart || {};
-  const nextPool = Array.isArray(incHeart.pool)
-    ? incHeart.pool.map(s => String(s || "").trim()).filter(Boolean)
-    : (prevHeart.pool || []);
-
-  const allianceHeart = {
-    ...DEFAULT_HEART_CONFIG,
-    ...prevHeart,
-    ...incHeart,
-    pool: nextPool,
-    winners: Array.isArray(incHeart.winners) ? incHeart.winners : (prevHeart.winners || [])
-  };
-
-  if (nextPool.length > 0) {
-    allianceHeart.emptyCycleStartedAt = null;
-    allianceHeart.lastEmptyAlertAt = null;
-  }
-
-  return {
-    auth,
-    gollionStart: incoming.gollionStart || base.gollionStart || DEFAULT_CONFIG.gollionStart,
-    webhooks,
-    sections,
-    channels,
-    allianceHeart,
-    gollionMessages: Array.isArray(incoming.gollionMessages) ? incoming.gollionMessages : (base.gollionMessages || []),
-    weeklyMessages: Array.isArray(incoming.weeklyMessages) ? incoming.weeklyMessages : (base.weeklyMessages || [])
-  };
-}
-
-function isSectionEnabled(cfg, sectionId) {
-  const sec = cfg.sections && cfg.sections[sectionId];
-  if (!sec) return true;
-  return sec.enabled !== false;
-}
-
-function resolveTargetWebhooks(cfg, sectionId, taskId) {
-  const urls = new Set();
-  const chList = Array.isArray(cfg.channels) ? cfg.channels : [];
-
-  if (taskId) {
-    for (const c of chList) {
-      if (c && c.enabled !== false && c.taskId && c.taskId === taskId && c.webhook) {
-        urls.add(c.webhook.trim());
-      }
-    }
-  }
-
-  if (urls.size === 0) {
-    for (const c of chList) {
-      if (c && c.enabled !== false && (!c.taskId || c.taskId === "") && c.sectionId === sectionId && c.webhook) {
-        urls.add(c.webhook.trim());
-      }
-    }
-  }
-
-  if (urls.size === 0 && cfg.webhooks) {
-    const fallback = cfg.webhooks[sectionId] || cfg.webhooks.default || "";
-    if (fallback) urls.add(fallback.trim());
-  }
-
-  return Array.from(urls).filter(u => u.startsWith("http"));
-}
-
-function resolveHeartEmptyAlertWebhooks(cfg, heart) {
-  const chList = Array.isArray(cfg.channels) ? cfg.channels : [];
-  if (heart && heart.emptyAlertChannelId) {
-    const found = chList.find(c => c && c.id === heart.emptyAlertChannelId && c.webhook && c.enabled !== false);
-    if (found && found.webhook.trim().startsWith("http")) {
-      return [found.webhook.trim()];
-    }
-  }
-  return resolveTargetWebhooks(cfg, "heart", "heart_empty");
-}
-
-function parseDataUrl(val) {
-  if (!val || typeof val !== "string" || !val.startsWith("data:")) return null;
-  const match = val.match(/^data:([^;]+);base64,(.+)$/);
-  if (!match) return null;
-  const mime = match[1];
-  const b64 = match[2];
-  const binStr = atob(b64);
-  const bytes = new Uint8Array(binStr.length);
-  for (let i = 0; i < binStr.length; i++) {
-    bytes[i] = binStr.charCodeAt(i);
-  }
-  const ext = (mime.split("/")[1] || "png").split("+")[0].replace(/[^a-zA-Z0-9]/g, "") || "png";
-  return { mime, bytes, ext };
-}
-
-async function sendDiscordAlert(cfg, webhookUrl, item) {
-  if (!webhookUrl || !webhookUrl.startsWith("http")) return;
-  const sec = (cfg.sections && cfg.sections[item.channel]) || {
-    title: `📢 ${item.name || item.channel || "تنبيه"}`,
-    color: 0xF1C40F,
-    thumbnail: "",
-    image: ""
-  };
-
-  const rawThumb = (item.thumbnail && item.thumbnail.trim()) ? item.thumbnail.trim() : (sec.thumbnail || "");
-  const rawImage = (item.image && item.image.trim()) ? item.image.trim() : (sec.image || "");
-
-  const embed = {
-    title: sec.title || `📢 ${sec.name || item.channel || "تنبيه"}`,
-    description: item.text || "",
-    color: Number(sec.color) || 0xF1C40F
-  };
-
-  const formData = new FormData();
-  let hasFiles = false;
-  let fileIndex = 0;
-
-  const thumbFile = parseDataUrl(rawThumb);
-  if (thumbFile) {
-    const fname = `thumb_${fileIndex++}.${thumbFile.ext}`;
-    formData.append(`files[${fileIndex - 1}]`, new Blob([thumbFile.bytes], { type: thumbFile.mime }), fname);
-    embed.thumbnail = { url: `attachment://${fname}` };
-    hasFiles = true;
-  } else if (rawThumb && rawThumb.startsWith("http")) {
-    embed.thumbnail = { url: rawThumb };
-  }
-
-  const imgFile = parseDataUrl(rawImage);
-  if (imgFile) {
-    const fname = `image_${fileIndex++}.${imgFile.ext}`;
-    formData.append(`files[${fileIndex - 1}]`, new Blob([imgFile.bytes], { type: imgFile.mime }), fname);
-    embed.image = { url: `attachment://${fname}` };
-    hasFiles = true;
-  } else if (rawImage && rawImage.startsWith("http")) {
-    embed.image = { url: rawImage };
-  }
-
-  const payload = {
-    content: "@everyone",
-    allowed_mentions: { parse: ["everyone"] },
-    embeds: [embed]
-  };
-
-  if (hasFiles) {
-    formData.append("payload_json", JSON.stringify(payload));
-    await fetch(webhookUrl, { method: "POST", body: formData });
-  } else {
-    await fetch(webhookUrl, {
+async function login() {
+  const errBox = document.getElementById("loginError");
+  errBox.style.display = "none";
+  USER = document.getElementById("loginUser").value.trim();
+  PASS = document.getElementById("loginPass").value;
+  try {
+    const r = await fetch("/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({ username: USER, password: PASS })
     });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) {
+      showLoginError("فشل تسجيل الدخول (" + r.status + "): تحقق من اسم المستخدم وكلمة المرور");
+      return;
+    }
+    await fetchConfig();
+  } catch (err) {
+    showLoginError("تعذر الاتصال بالخادم: " + (err && err.message ? err.message : ""));
   }
 }
 
-async function loadConfig(env) {
-  if (!env || !env.EVENTS_KV) return DEFAULT_CONFIG;
-  const raw = await env.EVENTS_KV.get("CONFIG");
-  if (!raw) {
-    await env.EVENTS_KV.put("CONFIG", JSON.stringify(DEFAULT_CONFIG));
-    return DEFAULT_CONFIG;
+function logout() {
+  USER = ""; PASS = ""; CFG = null;
+  document.getElementById("app").style.display = "none";
+  document.getElementById("loginBox").style.display = "block";
+}
+
+async function fetchConfig() {
+  const qs = "user=" + encodeURIComponent(USER) + "&pass=" + encodeURIComponent(PASS);
+  const r = await fetch("/api/config?" + qs);
+  if (!r.ok) {
+    showLoginError("فشل جلب الإعدادات (" + r.status + ")");
+    return;
   }
-  try {
-    const parsed = JSON.parse(raw);
-    return normalizeConfig(parsed, DEFAULT_CONFIG);
-  } catch {
-    return DEFAULT_CONFIG;
+  CFG = await r.json();
+  const keys = Object.keys(CFG.sections || {});
+  if (!CFG.sections[ACTIVE_SECTION_ID] && keys.length > 0) ACTIVE_SECTION_ID = keys[0];
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  fillAccount();
+  refreshSectionSelector();
+  renderAll();
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab-pane").forEach(el => el.style.display = "none");
+  document.getElementById("tab-" + name).style.display = "block";
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+}
+
+function fillAccount() {
+  document.getElementById("authUser").value = (CFG.auth && CFG.auth.username) || "admin";
+  document.getElementById("authPass").value = (CFG.auth && CFG.auth.password) || "";
+  document.getElementById("gollionStart").value = CFG.gollionStart || "";
+}
+
+function refreshSectionSelector() {
+  const sel = document.getElementById("activeSectionSelect");
+  const secs = Object.values(CFG.sections || {});
+  if (!secs.length) return;
+  if (!CFG.sections[ACTIVE_SECTION_ID]) ACTIVE_SECTION_ID = secs[0].id;
+  sel.innerHTML = secs.map(s =>
+    `<option value="${escapeAttr(s.id)}" ${s.id === ACTIVE_SECTION_ID ? "selected" : ""}>${escapeHtml(s.name || s.id)}</option>`
+  ).join("");
+}
+
+function onSelectActiveSection(id) { ACTIVE_SECTION_ID = id; renderActiveSectionHub(); }
+
+function sectionOptionsHtml(selectedId) {
+  return Object.values(CFG.sections || {}).map(s =>
+    `<option value="${escapeAttr(s.id)}" ${s.id === selectedId ? "selected" : ""}>${escapeHtml(s.name || s.id)}</option>`
+  ).join("");
+}
+
+function allTasksOptionsHtml(selectedTaskId) {
+  let html = '<option value="">— كل رسائل القسم المختار —</option>';
+  (CFG.weeklyMessages || []).forEach(m => {
+    const label = m.taskName ? `${m.taskName} (${m.id})` : m.id;
+    html += `<option value="${escapeAttr(m.id)}" ${m.id === selectedTaskId ? "selected" : ""}>${escapeHtml(label)}</option>`;
+  });
+  (CFG.gollionMessages || []).forEach(g => {
+    const label = g.taskName ? `[غوليون] ${g.taskName} (${g.id})` : `[غوليون] ${g.id}`;
+    html += `<option value="${escapeAttr(g.id)}" ${g.id === selectedTaskId ? "selected" : ""}>${escapeHtml(label)}</option>`;
+  });
+  return html;
+}
+
+function renderAll() {
+  renderChannels();
+  renderActiveSectionHub();
+  renderGollion();
+  renderHeart();
+}
+
+function getFieldByPath(path) {
+  if (path === "heart.thumbnail") return (CFG.allianceHeart && CFG.allianceHeart.thumbnail) || "";
+  if (path === "heart.image") return (CFG.allianceHeart && CFG.allianceHeart.image) || "";
+  const parts = path.split(".");
+  if (parts[0] === "sec" && CFG.sections && CFG.sections[parts[1]]) {
+    return CFG.sections[parts[1]][parts[2]] || "";
+  }
+  return "";
+}
+
+function setFieldByPath(path, val) {
+  if (path === "heart.thumbnail") {
+    CFG.allianceHeart = CFG.allianceHeart || {};
+    CFG.allianceHeart.thumbnail = val;
+  } else if (path === "heart.image") {
+    CFG.allianceHeart = CFG.allianceHeart || {};
+    CFG.allianceHeart.image = val;
+  } else {
+    const parts = path.split(".");
+    if (parts[0] === "sec" && CFG.sections && CFG.sections[parts[1]]) {
+      CFG.sections[parts[1]][parts[2]] = val;
+    }
   }
 }
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+function imageEditorHtml(path, labelText) {
+  const safeVal = getFieldByPath(path);
+  const preview = safeVal ? `<img class="preview-img" src="${escapeAttr(safeVal)}" alt="preview" />` : "";
+  return `<div class="img-box">
+    <div class="row" style="margin-top:0;justify-content:space-between">
+      <strong>${escapeHtml(labelText)}</strong>
+      <button type="button" class="gray" style="padding:4px 9px;font-size:12px" onclick="clearImageField('${path}')">مسح</button>
+    </div>
+    <div class="row">
+      <input type="text" value="${escapeAttr(safeVal)}" placeholder="رابط صورة https://..." onchange="setFieldByPath('${path}', this.value.trim()); renderAll();" style="flex:1;min-width:160px" />
+      <input type="file" accept="image/*" onchange="handleFileUpload('${path}', this)" style="max-width:190px" />
+    </div>
+    ${preview}
+  </div>`;
 }
 
-function renderDashboardHtml() {
-  return [
-    "<!DOCTYPE html>",
-    '<html lang="ar" dir="rtl">',
-    "<head>",
-    '<meta charset="UTF-8" />',
-    '<meta name="viewport" content="width=device-width,initial-scale=1" />',
-    "<title>لوحة تحكم التحالف — فالهالا</title>",
-    "<style>",
-    "  :root {",
-    "    --bg: #070b14;",
-    "    --panel: #0f172a;",
-    "    --card: #162033;",
-    "    --card-2: #111a2b;",
-    "    --border: #26344d;",
-    "    --border-soft: #1e293b;",
-    "    --text: #f8fafc;",
-    "    --muted: #94a3b8;",
-    "    --accent: #3b82f6;",
-    "    --accent-2: #6366f1;",
-    "    --green: #10b981;",
-    "    --red: #ef4444;",
-    "    --amber: #f59e0b;",
-    "  }",
-    "  * { box-sizing: border-box; }",
-    "  body {",
-    '    font-family: Tahoma, "Segoe UI", Arial, sans-serif;',
-    "    background: radial-gradient(circle at top right, rgba(59,130,246,0.12), transparent 40%),",
-    "                radial-gradient(circle at bottom left, rgba(239,68,68,0.08), transparent 40%),",
-    "                var(--bg);",
-    "    color: var(--text);",
-    "    margin: 0;",
-    "    padding: 14px;",
-    "    line-height: 1.55;",
-    "  }",
-    "  .wrap { max-width: 1220px; margin: 0 auto; }",
-    "  .panel {",
-    "    background: rgba(15, 23, 42, 0.94);",
-    "    border: 1px solid var(--border);",
-    "    border-radius: 16px;",
-    "    padding: 16px;",
-    "    margin-bottom: 14px;",
-    "    box-shadow: 0 12px 30px rgba(0,0,0,0.28);",
-    "  }",
-    "  .card {",
-    "    background: var(--card);",
-    "    border: 1px solid var(--border);",
-    "    border-radius: 14px;",
-    "    padding: 14px;",
-    "    margin-bottom: 12px;",
-    "  }",
-    "  h1, h2, h3, h4 { margin: 0 0 8px; font-weight: 700; }",
-    "  .muted { color: var(--muted); font-size: 13px; }",
-    "  input, select, textarea, button {",
-    "    font-family: inherit;",
-    "    border-radius: 10px;",
-    "    border: 1px solid var(--border);",
-    "    padding: 9px 12px;",
-    "    background: var(--bg);",
-    "    color: var(--text);",
-    "    font-size: 13px;",
-    "  }",
-    "  input:focus, select:focus, textarea:focus {",
-    "    outline: none;",
-    "    border-color: var(--accent);",
-    "  }",
-    "  textarea { width: 100%; min-height: 110px; resize: vertical; }",
-    "  button {",
-    "    cursor: pointer;",
-    "    background: linear-gradient(135deg, var(--accent), var(--accent-2));",
-    "    border: none;",
-    "    font-weight: 700;",
-    "    padding: 9px 15px;",
-    "    transition: transform 0.12s ease, opacity 0.15s ease;",
-    "  }",
-    "  button:hover { opacity: 0.92; transform: translateY(-1px); }",
-    "  button.green { background: linear-gradient(135deg, #10b981, #059669); }",
-    "  button.red { background: linear-gradient(135deg, #ef4444, #dc2626); }",
-    "  button.amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b1120; }",
-    "  button.gray { background: #334155; }",
-    "  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }",
-    "  .tabs {",
-    "    display: flex;",
-    "    flex-wrap: wrap;",
-    "    gap: 8px;",
-    "    margin-bottom: 14px;",
-    "    background: var(--panel);",
-    "    padding: 8px;",
-    "    border-radius: 14px;",
-    "    border: 1px solid var(--border);",
-    "  }",
-    "  .tab-btn {",
-    "    background: var(--card-2);",
-    "    border: 1px solid var(--border-soft);",
-    "    color: var(--muted);",
-    "  }",
-    "  .tab-btn.active {",
-    "    background: linear-gradient(135deg, var(--accent), var(--accent-2));",
-    "    border-color: transparent;",
-    "    color: #fff;",
-    "  }",
-    "  .badge {",
-    "    display: inline-flex;",
-    "    align-items: center;",
-    "    gap: 5px;",
-    "    padding: 4px 10px;",
-    "    border-radius: 999px;",
-    "    font-size: 12px;",
-    "    font-weight: 700;",
-    "    background: #1e293b;",
-    "    border: 1px solid var(--border);",
-    "  }",
-    "  .badge.on { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }",
-    "  .badge.off { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.45); }",
-    "  .days label {",
-    "    background: var(--card-2);",
-    "    border: 1px solid var(--border);",
-    "    padding: 6px 10px;",
-    "    border-radius: 9px;",
-    "    font-size: 12px;",
-    "    cursor: pointer;",
-    "    display: inline-flex;",
-    "    align-items: center;",
-    "    gap: 5px;",
-    "  }",
-    "  .img-box {",
-    "    background: var(--card-2);",
-    "    border: 1px dashed var(--border);",
-    "    border-radius: 12px;",
-    "    padding: 10px;",
-    "    margin-top: 8px;",
-    "  }",
-    "  .preview-img {",
-    "    max-height: 76px;",
-    "    max-width: 220px;",
-    "    border-radius: 8px;",
-    "    margin-top: 8px;",
-    "    display: block;",
-    "    border: 1px solid var(--border);",
-    "    object-fit: cover;",
-    "  }",
-    "  .topbar {",
-    "    display: flex;",
-    "    flex-wrap: wrap;",
-    "    justify-content: space-between;",
-    "    align-items: center;",
-    "    gap: 12px;",
-    "  }",
-    "  .sticky-card-bar {",
-    "    position: sticky;",
-    "    top: 8px;",
-    "    z-index: 30;",
-    "    background: rgba(17, 26, 43, 0.97);",
-    "    backdrop-filter: blur(8px);",
-    "    border: 1px solid var(--accent);",
-    "    border-radius: 14px;",
-    "    padding: 14px;",
-    "    margin-bottom: 14px;",
-    "    box-shadow: 0 10px 26px rgba(0,0,0,0.42);",
-    "  }",
-    "  .discord-preview-wrap {",
-    "    margin-top: 12px;",
-    "    background: #1e1f22;",
-    "    border-radius: 10px;",
-    "    padding: 12px;",
-    "    border: 1px solid #2b2d31;",
-    "  }",
-    "  .discord-mention {",
-    "    color: #c9cdfb;",
-    "    background: rgba(88, 101, 242, 0.3);",
-    "    padding: 1px 5px;",
-    "    border-radius: 4px;",
-    "    font-size: 12px;",
-    "    display: inline-block;",
-    "    margin-bottom: 8px;",
-    "  }",
-    "  .discord-embed {",
-    "    display: flex;",
-    "    justify-content: space-between;",
-    "    gap: 12px;",
-    "    background: #2b2d31;",
-    "    border-radius: 6px;",
-    "    padding: 12px 14px;",
-    "    border-right: 4px solid #f1c40f;",
-    "  }",
-    "  .discord-embed-body { flex: 1; min-width: 0; }",
-    "  .discord-embed-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; color: #fff; }",
-    "  .discord-embed-desc { font-size: 13px; color: #dbdee1; white-space: pre-line; }",
-    "  .discord-thumb {",
-    "    width: 68px;",
-    "    height: 68px;",
-    "    border-radius: 8px;",
-    "    object-fit: cover;",
-    "    border: 1px solid rgba(255,255,255,0.1);",
-    "    flex-shrink: 0;",
-    "  }",
-    "  .discord-bottom-img {",
-    "    margin-top: 10px;",
-    "    max-height: 150px;",
-    "    max-width: 100%;",
-    "    border-radius: 8px;",
-    "    object-fit: cover;",
-    "    display: block;",
-    "  }",
-    "  .info-box {",
-    "    background: rgba(59, 130, 246, 0.08);",
-    "    border: 1px solid rgba(59, 130, 246, 0.3);",
-    "    border-radius: 12px;",
-    "    padding: 12px 14px;",
-    "    margin-top: 10px;",
-    "    font-size: 13px;",
-    "    color: #dbeafe;",
-    "  }",
-    "  .winner-item {",
-    "    background: var(--card-2);",
-    "    border: 1px solid var(--border);",
-    "    border-radius: 10px;",
-    "    padding: 9px 12px;",
-    "    margin-bottom: 6px;",
-    "    display: flex;",
-    "    justify-content: space-between;",
-    "    flex-wrap: wrap;",
-    "    gap: 8px;",
-    "  }",
-    "</style>",
-    "</head>",
-    "<body>",
-    '<div class="wrap">',
-    '  <div class="panel" id="loginBox" style="max-width:440px;margin:40px auto">',
-    "    <h2>🔐 تسجيل دخول لوحة التحكم</h2>",
-    '    <p class="muted">أدخل اسم المستخدم وكلمة المرور للوصول إلى لوحة تحكم التحالف.</p>',
-    '    <div class="row">',
-    '      <input type="text" id="loginUser" placeholder="اسم المستخدم" style="flex:1" />',
-    "    </div>",
-    '    <div class="row">',
-    '      <input type="password" id="loginPass" placeholder="كلمة المرور" style="flex:1" />',
-    "    </div>",
-    '    <div class="row">',
-    '      <button type="button" onclick="login()" style="width:100%">دخول إلى اللوحة</button>',
-    "    </div>",
-    "  </div>",
-    "",
-    '  <div id="app" style="display:none">',
-    '    <div class="panel topbar">',
-    "      <div>",
-    "        <h2>⚔️ لوحة تحكم فالهالا الاحترافية</h2>",
-    '        <div class="muted">إدارة القنوات، الأقسام الـ 8، المهام والرسائل، بطاقات Discord، وقرعة قلب التحالف (GMT+3)</div>',
-    "      </div>",
-    '      <div class="row" style="margin-top:0">',
-    '        <button type="button" class="green" onclick="saveAll()">💾 حفظ كافة التعديلات</button>',
-    '        <button type="button" class="gray" onclick="logout()">خروج</button>',
-    "      </div>",
-    "    </div>",
-    "",
-    '    <div class="tabs">',
-    '      <button type="button" class="tab-btn active" data-tab="discord" onclick="switchTab(\'discord\', this)">🔗 ديسكورد والقنوات</button>',
-    '      <button type="button" class="tab-btn" data-tab="sections_hub" onclick="switchTab(\'sections_hub\', this)">🗂️ الأقسام والبطاقات والرسائل</button>',
-    '      <button type="button" class="tab-btn" data-tab="gollion" onclick="switchTab(\'gollion\', this)">🔥 فخ الغوليون</button>',
-    '      <button type="button" class="tab-btn" data-tab="heart" onclick="switchTab(\'heart\', this)">❤️ قلب التحالف والقرعة</button>',
-    '      <button type="button" class="tab-btn" data-tab="account" onclick="switchTab(\'account\', this)">🔑 الحساب والجدولة</button>',
-    "    </div>",
-    "",
-    '    <div id="tab-discord" class="tab-pane">',
-    '      <div class="panel">',
-    '        <div class="topbar">',
-    "          <div>",
-    "            <h3>🔗 قسم ديسكورد — إدارة القنوات والـ Webhooks</h3>",
-    '            <div class="muted">أضف قناة جديدة، حدد اسمها ورابط Webhook، واختر الفعالية أو الحدث المخصص لها لتتجه جميع رسائل الحدث إليها تلقائياً</div>',
-    "          </div>",
-    '          <button type="button" class="green" onclick="addChannel()">+ إضافة قناة جديدة</button>',
-    "        </div>",
-    '        <div id="channelsList" style="margin-top:12px"></div>',
-    "      </div>",
-    "    </div>",
-    "",
-    '    <div id="tab-sections_hub" class="tab-pane" style="display:none">',
-    '      <div class="panel">',
-    '        <div class="topbar">',
-    "          <div>",
-    "            <h3>🗂️ الأقسام والفعاليات والمهام</h3>",
-    '            <div class="muted">اختر القسم لعرض شريط تعديل البطاقة الثابت ومعاينتها في الأعلى وإدارة جميع رسائله ومهامه، أو أضف قسماً جديداً</div>',
-    "          </div>",
-    '          <div class="row" style="margin-top:0">',
-    '            <select id="activeSectionSelect" onchange="onSelectActiveSection(this.value)" style="min-width:200px"></select>',
-    '            <button type="button" class="green" onclick="addSection()">+ إضافة قسم جديد</button>',
-    '            <button type="button" class="amber" onclick="toggleActiveSection()">تشغيل / إيقاف القسم</button>',
-    '            <button type="button" class="red" onclick="deleteActiveSection()">حذف القسم</button>',
-    "          </div>",
-    "        </div>",
-    "",
-    '        <div id="stickySectionCardEditor" class="sticky-card-bar" style="margin-top:14px"></div>',
-    "",
-    '        <div class="topbar" style="margin-top:14px">',
-    "          <div>",
-    '            <h4>📋 رسائل ومهام القسم (<span id="sectionTasksCount">0</span>)</h4>',
-    '            <div class="muted">تشغيل أو إيقاف أو تعديل أو حذف أو إضافة مهمة/رسالة جديدة ضمن هذا القسم</div>',
-    "          </div>",
-    '          <button type="button" class="green" onclick="addTaskToActiveSection()">+ إضافة مهمة / رسالة للقسم</button>',
-    "        </div>",
-    '        <div id="sectionTasksList" style="margin-top:10px"></div>',
-    "      </div>",
-    "    </div>",
-    "",
-    '    <div id="tab-gollion" class="tab-pane" style="display:none">',
-    '      <div class="panel">',
-    '        <div class="topbar">',
-    "          <div>",
-    '            <h3>🔥 رسائل ومهام فخ الغوليون (<span id="gollionCount">0</span>)</h3>',
-    '            <div class="muted">دورة كل 48 ساعة (2880 دقيقة) بدءاً من تاريخ بداية الدورة — البداية 21:00 والنهاية 21:30</div>',
-    "          </div>",
-    '          <button type="button" class="green" onclick="addGollion()">+ إضافة رسالة لفخ الغوليون</button>',
-    "        </div>",
-    '        <div id="gollionList" style="margin-top:12px"></div>',
-    "      </div>",
-    "    </div>",
-    "",
-    '    <div id="tab-heart" class="tab-pane" style="display:none">',
-    '      <div class="panel">',
-    '        <div class="topbar">',
-    "          <div>",
-    "            <h3>❤️ قلب التحالف — نظام القرعة التلقائية والفورية</h3>",
-    '            <div class="muted">إدارة قائمة الأسماء، وقت التشغيل، طريقة التكرار، وسجل الفائزين</div>',
-    "          </div>",
-    '          <div class="row" style="margin-top:0">',
-    '            <button type="button" class="amber" onclick="drawHeartNow(false)">🎲 سحب عشوائي (حفظ فقط)</button>',
-    '            <button type="button" class="green" onclick="drawHeartNow(true)">🎲 سحب وإرسال التهنئة الآن</button>',
-    "          </div>",
-    "        </div>",
-    "",
-    '        <div class="info-box">',
-    "          <strong>شرح وقت القرعة وطريقة التكرار في الكود:</strong>",
-    "          <br>• ترتبط القرعة بدورة <strong>فخ الغوليون</strong> التي تتكرر كل <strong>48 ساعة</strong> (أي <code>2880</code> دقيقة من <code>gollionStart</code> بتوقيت <code>GMT+3</code>).",
-    "          <br>• وقت السحب الافتراضي هو إزاحة <code>890</code> دقيقة من بداية الدورة (أي الساعة <strong>20:50 مساءً</strong> — قبل بداية فخ الغوليون الساعة 21:00 بـ 10 دقائق)، مرة واحدة في كل دورة 48 ساعة (<code>cycleIndex</code>).",
-    "          <br>• عند السحب يُختار اسم عشوائي ويُحذف من القائمة تلقائياً حتى لا يتكرر فوزه قبل انتهاء القائمة، وإذا فرغت القائمة يُرسل تنبيه وتُعاد تذكيره كل <code>300</code> دقيقة (5 ساعات) حتى إضافة أسماء جديدة.",
-    "        </div>",
-    "",
-    '        <div class="row">',
-    '          <label><input type="checkbox" id="heartEnabled" /> تفعيل قرعة قلب التحالف</label>',
-    "          <span>وقت التشغيل (إزاحة بالدقائق من بداية الدورة، الافتراضي 890):</span>",
-    '          <input type="number" id="heartOffset" style="width:100px" />',
-    "          <span>تكرار تنبيه نفاد الأسماء (دقيقة، الافتراضي 300):</span>",
-    '          <input type="number" id="heartEmptyInterval" style="width:100px" />',
-    "        </div>",
-    "",
-    '        <div class="row">',
-    "          <span>قناة تنبيه انتهاء الأسماء:</span>",
-    '          <select id="heartEmptyChannelId"></select>',
-    "        </div>",
-    "",
-    '        <div class="row" style="margin-top:14px">',
-    '          <div style="flex:1;min-width:300px">',
-    '            <h4>إضافة / تعديل قائمة الأسماء دفعة واحدة — كل سطر اسم واحد (المتبقي: <span id="heartPoolCount">0</span>)</h4>',
-    '            <textarea id="heartPoolText" style="min-height:180px" placeholder="اكتب أو الصق الأسماء هنا، اسم واحد في كل سطر"></textarea>',
-    "          </div>",
-    '          <div style="flex:1;min-width:300px">',
-    "            <h4>نص رسالة الفوز بـ «قلب التحالف» (استخدم {name} لاسم الفائز)</h4>",
-    '            <textarea id="heartWinTemplate" style="min-height:180px"></textarea>',
-    "          </div>",
-    "        </div>",
-    "",
-    '        <div class="row" style="align-items:stretch">',
-    '          <div style="flex:1;min-width:260px" id="heartThumbEditor"></div>',
-    '          <div style="flex:1;min-width:260px" id="heartImageEditor"></div>',
-    "        </div>",
-    "",
-    '        <div style="margin-top:14px">',
-    '          <h4>سجل الفائزين السابقين (<span id="heartWinnersCount">0</span>)</h4>',
-    '          <div id="heartWinnersList"></div>',
-    "        </div>",
-    "      </div>",
-    "    </div>",
-    "",
-    '    <div id="tab-account" class="tab-pane" style="display:none">',
-    '      <div class="panel">',
-    "        <h3>🔑 بيانات الدخول والجدولة</h3>",
-    '        <div class="row">',
-    "          <label>اسم المستخدم:</label>",
-    '          <input type="text" id="authUser" style="width:200px" />',
-    "          <label>كلمة المرور:</label>",
-    '          <input type="password" id="authPass" style="width:200px" />',
-    "        </div>",
-    '        <div class="row">',
-    "          <label>بداية دورة فخ الغوليون (ISO):</label>",
-    '          <input type="text" id="gollionStart" style="width:280px" />',
-    "        </div>",
-    '        <div class="row">',
-    '          <button type="button" class="green" onclick="saveAll()">💾 حفظ الإعدادات</button>',
-    "        </div>",
-    "      </div>",
-    "    </div>",
-    "  </div>",
-    "</div>",
-    "",
-    "<script>",
-    "let USER = \"\";",
-    "let PASS = \"\";",
-    "let CFG = null;",
-    "let ACTIVE_SECTION_ID = \"arcadia\";",
-    "const DAY_NAMES = [\"الأحد\", \"الإثنين\", \"الثلاثاء\", \"الأربعاء\", \"الخميس\", \"الجمعة\", \"السبت\"];",
-    "",
-    "function login() {",
-    "  USER = document.getElementById(\"loginUser\").value.trim();",
-    "  PASS = document.getElementById(\"loginPass\").value;",
-    "  fetch(\"/api/login\", {",
-    "    method: \"POST\",",
-    "    headers: { \"Content-Type\": \"application/json\" },",
-    "    body: JSON.stringify({ username: USER, password: PASS })",
-    "  })",
-    "    .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })",
-    "    .then(function () { return fetchConfig(); })",
-    "    .catch(function () { alert(\"اسم المستخدم أو كلمة المرور غير صحيحة\"); });",
-    "}",
-    "",
-    "function logout() {",
-    "  USER = \"\";",
-    "  PASS = \"\";",
-    "  CFG = null;",
-    "  document.getElementById(\"app\").style.display = \"none\";",
-    "  document.getElementById(\"loginBox\").style.display = \"block\";",
-    "}",
-    "",
-    "function fetchConfig() {",
-    "  const qs = \"user=\" + encodeURIComponent(USER) + \"&pass=\" + encodeURIComponent(PASS);",
-    "  return fetch(\"/api/config?\" + qs)",
-    "    .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })",
-    "    .then(function (data) {",
-    "      CFG = data;",
-    "      const keys = Object.keys(CFG.sections || {});",
-    "      if (!CFG.sections[ACTIVE_SECTION_ID] && keys.length > 0) {",
-    "        ACTIVE_SECTION_ID = keys[0];",
-    "      }",
-    "      document.getElementById(\"loginBox\").style.display = \"none\";",
-    "      document.getElementById(\"app\").style.display = \"block\";",
-    "      fillAccount();",
-    "      refreshSectionSelector();",
-    "      renderAll();",
-    "    });",
-    "}",
-    "",
-    "function switchTab(name, btn) {",
-    "  document.querySelectorAll(\".tab-pane\").forEach(function (el) { el.style.display = \"none\"; });",
-    "  document.getElementById(\"tab-\" + name).style.display = \"block\";",
-    "  document.querySelectorAll(\".tab-btn\").forEach(function (b) { b.classList.remove(\"active\"); });",
-    "  if (btn) btn.classList.add(\"active\");",
-    "}",
-    "",
-    "function fillAccount() {",
-    "  document.getElementById(\"authUser\").value = (CFG.auth && CFG.auth.username) || \"admin\";",
-    "  document.getElementById(\"authPass\").value = (CFG.auth && CFG.auth.password) || \"\";",
-    "  document.getElementById(\"gollionStart\").value = CFG.gollionStart || \"\";",
-    "}",
-    "",
-    "function refreshSectionSelector() {",
-    "  const sel = document.getElementById(\"activeSectionSelect\");",
-    "  const secs = Object.values(CFG.sections || {});",
-    "  if (secs.length === 0) return;",
-    "  if (!CFG.sections[ACTIVE_SECTION_ID]) {",
-    "    ACTIVE_SECTION_ID = secs[0].id;",
-    "  }",
-    "  sel.innerHTML = secs.map(function (sec) {",
-    "    const selAttr = sec.id === ACTIVE_SECTION_ID ? \"selected\" : \"\";",
-    "    return '<option value=\"' + escapeAttr(sec.id) + '\" ' + selAttr + '>' + escapeHtml(sec.name || sec.id) + '</option>';",
-    "  }).join(\"\");",
-    "}",
-    "",
-    "function onSelectActiveSection(secId) {",
-    "  ACTIVE_SECTION_ID = secId;",
-    "  renderActiveSectionHub();",
-    "}",
-    "",
-    "function sectionOptionsHtml(selectedId) {",
-    "  return Object.values(CFG.sections || {}).map(function (sec) {",
-    "    const sel = sec.id === selectedId ? \"selected\" : \"\";",
-    "    return '<option value=\"' + escapeAttr(sec.id) + '\" ' + sel + '>' + escapeHtml(sec.name || sec.id) + '</option>';",
-    "  }).join(\"\");",
-    "}",
-    "",
-    "function allTasksOptionsHtml(selectedTaskId) {",
-    "  let html = '<option value=\"\">— كل رسائل القسم المختار —</option>';",
-    "  (CFG.weeklyMessages || []).forEach(function (m) {",
-    "    const label = m.taskName ? (m.taskName + \" (\" + m.id + \")\") : m.id;",
-    "    html += '<option value=\"' + escapeAttr(m.id) + '\" ' + (m.id === selectedTaskId ? \"selected\" : \"\") + '>' + escapeHtml(label) + '</option>';",
-    "  });",
-    "  (CFG.gollionMessages || []).forEach(function (g) {",
-    "    const label = g.taskName ? (\"[غوليون] \" + g.taskName + \" (\" + g.id + \")\") : (\"[غوليون] \" + g.id);",
-    "    html += '<option value=\"' + escapeAttr(g.id) + '\" ' + (g.id === selectedTaskId ? \"selected\" : \"\") + '>' + escapeHtml(label) + '</option>';",
-    "  });",
-    "  return html;",
-    "}",
-    "",
-    "function renderAll() {",
-    "  renderChannels();",
-    "  renderActiveSectionHub();",
-    "  renderGollion();",
-    "  renderHeart();",
-    "}",
-    "",
-    "function imageEditorHtml(pathExpr, labelText, val) {",
-    "  const safeVal = val || \"\";",
-    "  const preview = safeVal ? '<img class=\"preview-img\" src=\"' + escapeAttr(safeVal) + '\" alt=\"preview\" />' : \"\";",
-    "  return '<div class=\"img-box\">' +",
-    "    '<div class=\"row\" style=\"margin-top:0;justify-content:space-between\">' +",
-    "      '<strong>' + escapeHtml(labelText) + '</strong>' +",
-    "      '<button type=\"button\" class=\"gray\" style=\"padding:4px 9px;font-size:12px\" onclick=\"clearImageField(\\'' + pathExpr + '\\')\">مسح</button>' +",
-    "    '</div>' +",
-    "    '<div class=\"row\">' +",
-    "      '<input type=\"text\" value=\"' + escapeAttr(safeVal) + '\" placeholder=\"رابط صورة https://... أو ملف مرفوع\" onchange=\"setNestedValue(\\'' + pathExpr + '\\', this.value.trim()); renderAll();\" style=\"flex:1;min-width:170px\" />' +",
-    "      '<input type=\"file\" accept=\"image/*\" onchange=\"handleFileUpload(\\'' + pathExpr + '\\', this)\" style=\"max-width:205px\" />' +",
-    "    '</div>' +",
-    "    preview +",
-    "  '</div>';",
-    "}",
-    "",
-    "function setNestedValue(expr, value) {",
-    "  const fn = new Function(\"CFG\", \"val\", \"CFG.\" + expr + \" = val;\");",
-    "  fn(CFG, value);",
-    "}",
-    "",
-    "function clearImageField(expr) {",
-    "  setNestedValue(expr, \"\");",
-    "  renderAll();",
-    "}",
-    "",
-    "function handleFileUpload(expr, inputEl) {",
-    "  const file = inputEl.files && inputEl.files[0];",
-    "  if (!file) return;",
-    "  const reader = new FileReader();",
-    "  reader.onload = function () {",
-    "    setNestedValue(expr, String(reader.result || \"\"));",
-    "    renderAll();",
-    "  };",
-    "  reader.readAsDataURL(file);",
-    "}",
-    "",
-    "function renderActiveSectionHub() {",
-    "  const sec = (CFG.sections || {})[ACTIVE_SECTION_ID];",
-    "  const editorEl = document.getElementById(\"stickySectionCardEditor\");",
-    "  const listEl = document.getElementById(\"sectionTasksList\");",
-    "  if (!sec) {",
-    "    editorEl.innerHTML = \"\";",
-    "    listEl.innerHTML = \"\";",
-    "    return;",
-    "  }",
-    "",
-    "  const isOn = sec.enabled !== false;",
-    "  const hexColor = \"#\" + Number(sec.color || 0xF1C40F).toString(16).padStart(6, \"0\");",
-    "",
-    "  const sectionMsgs = (CFG.weeklyMessages || [])",
-    "    .map(function (m, idx) { return { m: m, idx: idx }; })",
-    "    .filter(function (item) { return item.m.channel === sec.id; });",
-    "",
-    "  const sampleMsg = sectionMsgs.length > 0",
-    "    ? sectionMsgs[0].m",
-    "    : { text: \"نص رسالة القسم يظهر هنا مع تطبيق عنوان البطاقة واللون والصورة المربعة والسفلية على جميع رسائل القسم.\" };",
-    "",
-    "  const thumbHtml = sec.thumbnail",
-    "    ? '<img class=\"discord-thumb\" src=\"' + escapeAttr(sec.thumbnail) + '\" alt=\"thumb\" />'",
-    "    : \"\";",
-    "  const bottomImgHtml = sec.image",
-    "    ? '<img class=\"discord-bottom-img\" src=\"' + escapeAttr(sec.image) + '\" alt=\"image\" />'",
-    "    : \"\";",
-    "",
-    "  editorEl.innerHTML = '<div class=\"topbar\">' +",
-    "      '<div class=\"row\" style=\"margin-top:0\">' +",
-    "        '<span class=\"badge ' + (isOn ? \"on\" : \"off\") + '\">' + (isOn ? \"القسم مفعّل\" : \"القسم متوقف\") + '</span>' +",
-    "        '<strong>تعديل بطاقة الديسكورد للقسم (يُعمم على جميع رسائل القسم)</strong>' +",
-    "      '</div>' +",
-    "    '</div>' +",
-    "    '<div class=\"row\">' +",
-    "      '<span>اسم القسم:</span>' +",
-    "      '<input type=\"text\" value=\"' + escapeAttr(sec.name || \"\") + '\" onchange=\"CFG.sections[\\'' + sec.id + '\\'].name=this.value; refreshSectionSelector();\" style=\"width:170px\" />' +",
-    "      '<span>عنوان البطاقة:</span>' +",
-    "      '<input type=\"text\" value=\"' + escapeAttr(sec.title || \"\") + '\" onchange=\"CFG.sections[\\'' + sec.id + '\\'].title=this.value; renderActiveSectionHub();\" style=\"flex:1;min-width:210px\" />' +",
-    "      '<span>لون البطاقة:</span>' +",
-    "      '<input type=\"color\" value=\"' + hexColor + '\" onchange=\"CFG.sections[\\'' + sec.id + '\\'].color=parseInt(this.value.slice(1),16); renderActiveSectionHub();\" style=\"width:52px;padding:3px\" />' +",
-    "    '</div>' +",
-    "    '<div class=\"row\" style=\"align-items:stretch\">' +",
-    "      '<div style=\"flex:1;min-width:260px\">' +",
-    "        imageEditorHtml(\"sections['\" + sec.id + \"'].thumbnail\", \"صورة مربعة صغيرة (Thumbnail — في أعلى البطاقة)\", sec.thumbnail) +",
-    "      '</div>' +",
-    "      '<div style=\"flex:1;min-width:260px\">' +",
-    "        imageEditorHtml(\"sections['\" + sec.id + \"'].image\", \"صورة سفلية (Image — أسفل البطاقة)\", sec.image) +",
-    "      '</div>' +",
-    "    '</div>' +",
-    "    '<div class=\"discord-preview-wrap\">' +",
-    "      '<div class=\"muted\" style=\"margin-bottom:6px\">معاينة شكل البطاقة في ديسكورد:</div>' +",
-    "      '<div class=\"discord-mention\">@everyone</div>' +",
-    "      '<div class=\"discord-embed\" style=\"border-right-color:' + hexColor + '\">' +",
-    "        '<div class=\"discord-embed-body\">' +",
-    "          '<div class=\"discord-embed-title\">' + escapeHtml(sec.title || sec.name || sec.id) + '</div>' +",
-    "          '<div class=\"discord-embed-desc\">' + escapeHtml(sampleMsg.text || \"\") + '</div>' +",
-    "          bottomImgHtml +",
-    "        '</div>' +",
-    "        thumbHtml +",
-    "      '</div>' +",
-    "    '</div>';",
-    "",
-    "  document.getElementById(\"sectionTasksCount\").textContent = sectionMsgs.length;",
-    "  listEl.innerHTML = \"\";",
-    "",
-    "  if (sectionMsgs.length === 0) {",
-    "    listEl.innerHTML = '<div class=\"muted\">لا توجد رسائل أسبوعية مسجلة في هذا القسم حالياً. يمكنك إضافة مهمة/رسالة جديدة من الزر بالأعلى.</div>';",
-    "    return;",
-    "  }",
-    "",
-    "  sectionMsgs.forEach(function (item) {",
-    "    const m = item.m;",
-    "    const idx = item.idx;",
-    "    const msgOn = m.enabled !== false;",
-    "    const isAll = m.days === \"all\";",
-    "    const card = document.createElement(\"div\");",
-    "    card.className = \"card\";",
-    "    card.innerHTML = '<div class=\"topbar\">' +",
-    "        '<div class=\"row\" style=\"margin-top:0\">' +",
-    "          '<span class=\"badge ' + (msgOn ? \"on\" : \"off\") + '\">' + (msgOn ? \"مفعّلة\" : \"متوقفة\") + '</span>' +",
-    "          '<input type=\"text\" value=\"' + escapeAttr(m.taskName || \"\") + '\" placeholder=\"اسم المهمة / الرسالة\" onchange=\"CFG.weeklyMessages[' + idx + '].taskName=this.value\" style=\"width:230px\" />' +",
-    "        '</div>' +",
-    "        '<div class=\"row\" style=\"margin-top:0\">' +",
-    "          '<button type=\"button\" class=\"amber\" onclick=\"CFG.weeklyMessages[' + idx + '].enabled=' + (!msgOn) + '; renderActiveSectionHub();\">' + (msgOn ? \"إيقاف\" : \"تشغيل\") + '</button>' +",
-    "          '<button type=\"button\" class=\"gray\" onclick=\"testWeekly(' + idx + ')\">اختبار إرسال</button>' +",
-    "          '<button type=\"button\" class=\"red\" onclick=\"delWeekly(' + idx + ')\">حذف</button>' +",
-    "        '</div>' +",
-    "      '</div>' +",
-    "      '<div class=\"row\">' +",
-    "        '<span>القسم:</span>' +",
-    "        '<select onchange=\"CFG.weeklyMessages[' + idx + '].channel=this.value; renderActiveSectionHub();\">' +",
-    "          sectionOptionsHtml(m.channel) +",
-    "        '</select>' +",
-    "        '<label><input type=\"checkbox\" ' + (isAll ? \"checked\" : \"\") + ' onchange=\"toggleAllDays(' + idx + ', this.checked)\" /> كل الأيام</label>' +",
-    "        '<span>الأوقات (HH:MM):</span>' +",
-    "        '<input type=\"text\" value=\"' + escapeAttr((m.times || []).join(\", \")) + '\" onchange=\"CFG.weeklyMessages[' + idx + '].times=this.value.split(\\',\\').map(function(s){return s.trim();}).filter(Boolean)\" style=\"width:170px\" />' +",
-    "      '</div>' +",
-    "      '<div class=\"row days\" style=\"' + (isAll ? \"opacity:0.45;pointer-events:none\" : \"\") + '\">' +",
-    "        DAY_NAMES.map(function (d, dn) {",
-    "          const checked = Array.isArray(m.days) && m.days.includes(dn);",
-    "          return '<label><input type=\"checkbox\" ' + (checked ? \"checked\" : \"\") + ' onchange=\"toggleDay(' + idx + ', ' + dn + ', this.checked)\" /> ' + d + '</label>';",
-    "        }).join(\"\") +",
-    "      '</div>' +",
-    "      '<div class=\"row\">' +",
-    "        '<textarea onchange=\"CFG.weeklyMessages[' + idx + '].text=this.value; renderActiveSectionHub();\">' + escapeHtml(m.text || \"\") + '</textarea>' +",
-    "      '</div>';",
-    "    listEl.appendChild(card);",
-    "  });",
-    "}",
-    "",
-    "function toggleActiveSection() {",
-    "  const sec = CFG.sections && CFG.sections[ACTIVE_SECTION_ID];",
-    "  if (!sec) return;",
-    "  sec.enabled = sec.enabled === false ? true : false;",
-    "  renderActiveSectionHub();",
-    "}",
-    "",
-    "function addSection() {",
-    "  const id = \"sec_\" + Date.now();",
-    "  CFG.sections[id] = {",
-    "    id: id,",
-    "    name: \"قسم جديد\",",
-    "    title: \"📌 قسم جديد\",",
-    "    color: 0x3498DB,",
-    "    enabled: true,",
-    "    thumbnail: \"\",",
-    "    image: \"\"",
-    "  };",
-    "  ACTIVE_SECTION_ID = id;",
-    "  refreshSectionSelector();",
-    "  renderAll();",
-    "}",
-    "",
-    "function deleteActiveSection() {",
-    "  if (Object.keys(CFG.sections).length <= 1) {",
-    "    alert(\"يجب الإبقاء على قسم واحد على الأقل\");",
-    "    return;",
-    "  }",
-    "  delete CFG.sections[ACTIVE_SECTION_ID];",
-    "  ACTIVE_SECTION_ID = Object.keys(CFG.sections)[0];",
-    "  refreshSectionSelector();",
-    "  renderAll();",
-    "}",
-    "",
-    "function toggleAllDays(idx, checked) {",
-    "  CFG.weeklyMessages[idx].days = checked ? \"all\" : [1];",
-    "  renderActiveSectionHub();",
-    "}",
-    "",
-    "function toggleDay(idx, dn, checked) {",
-    "  let arr = Array.isArray(CFG.weeklyMessages[idx].days) ? CFG.weeklyMessages[idx].days.slice() : [];",
-    "  if (checked && !arr.includes(dn)) arr.push(dn);",
-    "  if (!checked) arr = arr.filter(function (x) { return x !== dn; });",
-    "  CFG.weeklyMessages[idx].days = arr;",
-    "}",
-    "",
-    "function addTaskToActiveSection() {",
-    "  CFG.weeklyMessages.unshift({",
-    "    id: \"m_\" + Date.now(),",
-    "    taskName: \"مهمة جديدة\",",
-    "    enabled: true,",
-    "    days: \"all\",",
-    "    times: [\"09:00\"],",
-    "    channel: ACTIVE_SECTION_ID || \"events\",",
-    "    thumbnail: \"\",",
-    "    image: \"\",",
-    "    text: \"تنبيه جديد في الموعد المحدد.\\nيرجى الالتزام بالتعليمات ومتابعة المستجدات أولاً بأول.\\nنتمنى للجميع التوفيق والنجاح.\"",
-    "  });",
-    "  renderActiveSectionHub();",
-    "}",
-    "",
-    "function delWeekly(idx) {",
-    "  CFG.weeklyMessages.splice(idx, 1);",
-    "  renderActiveSectionHub();",
-    "}",
-    "",
-    "function testWeekly(idx) {",
-    "  const m = CFG.weeklyMessages[idx];",
-    "  sendTestPayload({",
-    "    id: m.id,",
-    "    channel: m.channel,",
-    "    text: m.text,",
-    "    thumbnail: m.thumbnail || \"\",",
-    "    image: m.image || \"\"",
-    "  });",
-    "}",
-    "",
-    "function renderGollion() {",
-    "  const list = document.getElementById(\"gollionList\");",
-    "  list.innerHTML = \"\";",
-    "  const arr = CFG.gollionMessages || [];",
-    "  document.getElementById(\"gollionCount\").textContent = arr.length;",
-    "",
-    "  arr.forEach(function (g, idx) {",
-    "    const isOn = g.enabled !== false;",
-    "    const card = document.createElement(\"div\");",
-    "    card.className = \"card\";",
-    "    card.innerHTML = '<div class=\"topbar\">' +",
-    "        '<div class=\"row\" style=\"margin-top:0\">' +",
-    "          '<span class=\"badge ' + (isOn ? \"on\" : \"off\") + '\">' + (isOn ? \"مفعّلة\" : \"متوقفة\") + '</span>' +",
-    "          '<input type=\"text\" value=\"' + escapeAttr(g.taskName || \"\") + '\" placeholder=\"عنوان رسالة الغوليون\" onchange=\"CFG.gollionMessages[' + idx + '].taskName=this.value\" style=\"width:230px\" />' +",
-    "          '<span>الإزاحة (دقيقة):</span>' +",
-    "          '<input type=\"number\" value=\"' + Number(g.offset || 0) + '\" onchange=\"CFG.gollionMessages[' + idx + '].offset=Number(this.value)\" style=\"width:95px\" />' +",
-    "        '</div>' +",
-    "        '<div class=\"row\" style=\"margin-top:0\">' +",
-    "          '<button type=\"button\" class=\"amber\" onclick=\"CFG.gollionMessages[' + idx + '].enabled=' + (!isOn) + '; renderGollion();\">' + (isOn ? \"إيقاف\" : \"تشغيل\") + '</button>' +",
-    "          '<button type=\"button\" class=\"gray\" onclick=\"testGollion(' + idx + ')\">اختبار إرسال</button>' +",
-    "          '<button type=\"button\" class=\"red\" onclick=\"delGollion(' + idx + ')\">حذف</button>' +",
-    "        '</div>' +",
-    "      '</div>' +",
-    "      '<div class=\"row\">' +",
-    "        '<span>الفعالية / القسم المخصص:</span>' +",
-    "        '<select onchange=\"CFG.gollionMessages[' + idx + '].channel=this.value\">' +",
-    "          sectionOptionsHtml(g.channel || \"gollion\") +",
-    "        '</select>' +",
-    "      '</div>' +",
-    "      '<div class=\"row\">' +",
-    "        '<textarea onchange=\"CFG.gollionMessages[' + idx + '].text=this.value\">' + escapeHtml(g.text || \"\") + '</textarea>' +",
-    "      '</div>';",
-    "    list.appendChild(card);",
-    "  });",
-    "}",
-    "",
-    "function addGollion() {",
-    "  CFG.gollionMessages.push({",
-    "    id: \"g_\" + Date.now(),",
-    "    taskName: \"تنبيه فخ الغوليون\",",
-    "    enabled: true,",
-    "    offset: 900,",
-    "    channel: \"gollion\",",
-    "    thumbnail: \"\",",
-    "    image: \"\",",
-    "    text: \"🔥 تنبيه فخ الغوليون!\\nيرجى الجاهزية التامة والالتزام بالتوقيت المحدد.\\nمعاً نحقق أفضل أداء وأقوى النتائج.\"",
-    "  });",
-    "  renderGollion();",
-    "}",
-    "",
-    "function delGollion(idx) {",
-    "  CFG.gollionMessages.splice(idx, 1);",
-    "  renderGollion();",
-    "}",
-    "",
-    "function testGollion(idx) {",
-    "  const g = CFG.gollionMessages[idx];",
-    "  sendTestPayload({",
-    "    id: g.id,",
-    "    channel: g.channel || \"gollion\",",
-    "    text: g.text,",
-    "    thumbnail: g.thumbnail || \"\",",
-    "    image: g.image || \"\"",
-    "  });",
-    "}",
-    "",
-    "function renderHeart() {",
-    "  const heart = CFG.allianceHeart || {};",
-    "  document.getElementById(\"heartEnabled\").checked = heart.enabled !== false;",
-    "  document.getElementById(\"heartOffset\").value = Number(heart.offsetFromGollionStart != null ? heart.offsetFromGollionStart : 890);",
-    "  document.getElementById(\"heartEmptyInterval\").value = Number(heart.emptyAlertIntervalMinutes != null ? heart.emptyAlertIntervalMinutes : 300);",
-    "",
-    "  const pool = Array.isArray(heart.pool) ? heart.pool : [];",
-    "  document.getElementById(\"heartPoolCount\").textContent = pool.length;",
-    "  document.getElementById(\"heartPoolText\").value = pool.join(\"\\n\");",
-    "  document.getElementById(\"heartWinTemplate\").value = heart.winTemplate || \"\";",
-    "",
-    "  const chSel = document.getElementById(\"heartEmptyChannelId\");",
-    "  const heartChannels = (CFG.channels || []).filter(function (c) { return c.sectionId === \"heart\"; });",
-    "  const listForSelect = heartChannels.length > 0 ? heartChannels : (CFG.channels || []);",
-    "  chSel.innerHTML = listForSelect.map(function (c) {",
-    "    const sel = c.id === heart.emptyAlertChannelId ? \"selected\" : \"\";",
-    "    return '<option value=\"' + escapeAttr(c.id) + '\" ' + sel + '>' + escapeHtml(c.name || c.id) + '</option>';",
-    "  }).join(\"\");",
-    "",
-    "  document.getElementById(\"heartThumbEditor\").innerHTML =",
-    "    imageEditorHtml(\"allianceHeart.thumbnail\", \"صورة مربعة صغيرة لقلب التحالف (اختياري)\", heart.thumbnail);",
-    "  document.getElementById(\"heartImageEditor\").innerHTML =",
-    "    imageEditorHtml(\"allianceHeart.image\", \"صورة سفلية لقلب التحالف (اختياري)\", heart.image);",
-    "",
-    "  const winners = Array.isArray(heart.winners) ? heart.winners : [];",
-    "  document.getElementById(\"heartWinnersCount\").textContent = winners.length;",
-    "  const wList = document.getElementById(\"heartWinnersList\");",
-    "  if (winners.length === 0) {",
-    "    wList.innerHTML = '<div class=\"muted\">لا يوجد فائزون مسجلون بعد.</div>';",
-    "  } else {",
-    "    wList.innerHTML = winners.map(function (w) {",
-    "      const dt = w.wonAt ? new Date(w.wonAt).toLocaleString(\"ar-SA\") : \"\";",
-    "      return '<div class=\"winner-item\"><strong>❤️ ' + escapeHtml(w.name) + '</strong><span class=\"muted\">' + escapeHtml(dt) + '</span></div>';",
-    "    }).join(\"\");",
-    "  }",
-    "}",
-    "",
-    "function syncHeartFormToCfg() {",
-    "  const poolLines = document.getElementById(\"heartPoolText\").value",
-    "    .split(/\\r?\\n/)",
-    "    .map(function (s) { return s.trim(); })",
-    "    .filter(Boolean);",
-    "  CFG.allianceHeart = Object.assign({}, CFG.allianceHeart || {}, {",
-    "    enabled: document.getElementById(\"heartEnabled\").checked,",
-    "    offsetFromGollionStart: Number(document.getElementById(\"heartOffset\").value != null ? document.getElementById(\"heartOffset\").value : 890),",
-    "    emptyAlertIntervalMinutes: Number(document.getElementById(\"heartEmptyInterval\").value != null ? document.getElementById(\"heartEmptyInterval\").value : 300),",
-    "    emptyAlertChannelId: document.getElementById(\"heartEmptyChannelId\").value || \"ch_heart\",",
-    "    pool: poolLines,",
-    "    winTemplate: document.getElementById(\"heartWinTemplate\").value",
-    "  });",
-    "}",
-    "",
-    "function drawHeartNow(sendToDiscord) {",
-    "  syncHeartFormToCfg();",
-    "  const qs = \"user=\" + encodeURIComponent(USER) + \"&pass=\" + encodeURIComponent(PASS);",
-    "  fetch(\"/api/config?\" + qs, {",
-    "    method: \"POST\",",
-    "    headers: { \"Content-Type\": \"application/json\" },",
-    "    body: JSON.stringify(CFG)",
-    "  })",
-    "    .then(function () { return fetch(\"/api/heart/draw?\" + qs, {",
-    "      method: \"POST\",",
-    "      headers: { \"Content-Type\": \"application/json\" },",
-    "      body: JSON.stringify({ sendToDiscord: sendToDiscord })",
-    "    }); })",
-    "    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })",
-    "    .then(function (res) {",
-    "      if (!res.ok) {",
-    "        alert(res.d.error || \"تعذر السحب — تأكد من وجود أسماء في القائمة\");",
-    "        return;",
-    "      }",
-    "      if (res.d.config) CFG = res.d.config;",
-    "      renderHeart();",
-    "      alert(\"تم اختيار الفائز: \" + res.d.winner + \" وحذفه من القائمة\");",
-    "    })",
-    "    .catch(function () { alert(\"حدث خطأ أثناء تنفيذ السحب\"); });",
-    "}",
-    "",
-    "function renderChannels() {",
-    "  const list = document.getElementById(\"channelsList\");",
-    "  list.innerHTML = \"\";",
-    "  (CFG.channels || []).forEach(function (ch, idx) {",
-    "    const isOn = ch.enabled !== false;",
-    "    const card = document.createElement(\"div\");",
-    "    card.className = \"card\";",
-    "    card.innerHTML = '<div class=\"topbar\">' +",
-    "        '<div class=\"row\" style=\"margin-top:0\">' +",
-    "          '<span class=\"badge ' + (isOn ? \"on\" : \"off\") + '\">' + (isOn ? \"مفعّلة\" : \"متوقفة\") + '</span>' +",
-    "          '<input type=\"text\" value=\"' + escapeAttr(ch.name || \"\") + '\" placeholder=\"تسمية القناة\" onchange=\"CFG.channels[' + idx + '].name=this.value\" style=\"width:210px\" />' +",
-    "        '</div>' +",
-    "        '<div class=\"row\" style=\"margin-top:0\">' +",
-    "          '<button type=\"button\" class=\"amber\" onclick=\"CFG.channels[' + idx + '].enabled=' + (!isOn) + '; renderChannels();\">' + (isOn ? \"إيقاف\" : \"تشغيل\") + '</button>' +",
-    "          '<button type=\"button\" class=\"red\" onclick=\"delChannel(' + idx + ')\">حذف</button>' +",
-    "        '</div>' +",
-    "      '</div>' +",
-    "      '<div class=\"row\">' +",
-    "        '<input type=\"text\" value=\"' + escapeAttr(ch.webhook || \"\") + '\" placeholder=\"رابط Discord Webhook URL\" onchange=\"CFG.channels[' + idx + '].webhook=this.value.trim()\" style=\"flex:1;min-width:280px\" />' +",
-    "        '<span>الفعالية / الحدث المخصص:</span>' +",
-    "        '<select onchange=\"CFG.channels[' + idx + '].sectionId=this.value\">' +",
-    "          sectionOptionsHtml(ch.sectionId || \"events\") +",
-    "        '</select>' +",
-    "        '<span>تخصيص لرسالة محددة (اختياري):</span>' +",
-    "        '<select onchange=\"CFG.channels[' + idx + '].taskId=this.value\">' +",
-    "          allTasksOptionsHtml(ch.taskId || \"\") +",
-    "        '</select>' +",
-    "      '</div>';",
-    "    list.appendChild(card);",
-    "  });",
-    "}",
-    "",
-    "function addChannel() {",
-    "  const firstSec = ACTIVE_SECTION_ID || Object.keys(CFG.sections || {})[0] || \"events\";",
-    "  CFG.channels = CFG.channels || [];",
-    "  CFG.channels.push({",
-    "    id: \"ch_\" + Date.now(),",
-    "    name: \"قناة جديدة\",",
-    "    webhook: \"\",",
-    "    sectionId: firstSec,",
-    "    taskId: \"\",",
-    "    enabled: true",
-    "  });",
-    "  renderChannels();",
-    "}",
-    "",
-    "function delChannel(idx) {",
-    "  CFG.channels.splice(idx, 1);",
-    "  renderChannels();",
-    "}",
-    "",
-    "function sendTestPayload(payload) {",
-    "  const qs = \"user=\" + encodeURIComponent(USER) + \"&pass=\" + encodeURIComponent(PASS);",
-    "  fetch(\"/api/test?\" + qs, {",
-    "    method: \"POST\",",
-    "    headers: { \"Content-Type\": \"application/json\" },",
-    "    body: JSON.stringify(payload)",
-    "  })",
-    "    .then(function (r) { return r.json(); })",
-    "    .then(function () { alert(\"تم إرسال رسالة الاختبار\"); })",
-    "    .catch(function () { alert(\"تعذر إرسال الاختبار\"); });",
-    "}",
-    "",
-    "function saveAll() {",
-    "  if (document.getElementById(\"heartPoolText\")) {",
-    "    syncHeartFormToCfg();",
-    "  }",
-    "  CFG.auth = {",
-    "    username: document.getElementById(\"authUser\").value.trim() || \"admin\",",
-    "    password: document.getElementById(\"authPass\").value || PASS",
-    "  };",
-    "  CFG.gollionStart = document.getElementById(\"gollionStart\").value.trim();",
-    "",
-    "  const qs = \"user=\" + encodeURIComponent(USER) + \"&pass=\" + encodeURIComponent(PASS);",
-    "  fetch(\"/api/config?\" + qs, {",
-    "    method: \"POST\",",
-    "    headers: { \"Content-Type\": \"application/json\" },",
-    "    body: JSON.stringify(CFG)",
-    "  })",
-    "    .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })",
-    "    .then(function (res) {",
-    "      if (res.config) CFG = res.config;",
-    "      USER = CFG.auth.username;",
-    "      PASS = CFG.auth.password;",
-    "      renderHeart();",
-    "      alert(\"تم حفظ كافة التعديلات بنجاح\");",
-    "    })",
-    "    .catch(function () { alert(\"حدث خطأ أثناء حفظ التعديلات\"); });",
-    "}",
-    "",
-    "function escapeHtml(s) {",
-    "  return String(s).replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\");",
-    "}",
-    "",
-    "function escapeAttr(s) {",
-    "  return escapeHtml(s).replace(/\"/g, \"&quot;\").replace(/'/g, \"&#39;\");",
-    "}",
-    "</script>",
-    "</body>",
-    "</html>"
-  ].join("\n");
+function clearImageField(path) { setFieldByPath(path, ""); renderAll(); }
+
+function handleFileUpload(path, inputEl) {
+  const file = inputEl.files && inputEl.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { setFieldByPath(path, String(reader.result || "")); renderAll(); };
+  reader.readAsDataURL(file);
+}
+
+function renderActiveSectionHub() {
+  const sec = (CFG.sections || {})[ACTIVE_SECTION_ID];
+  const editorEl = document.getElementById("stickySectionCardEditor");
+  const listEl = document.getElementById("sectionTasksList");
+  if (!sec) { editorEl.innerHTML = ""; listEl.innerHTML = ""; return; }
+
+  const isOn = sec.enabled !== false;
+  const hexColor = "#" + Number(sec.color || 0xF1C40F).toString(16).padStart(6, "0");
+  const sectionMsgs = (CFG.weeklyMessages || [])
+    .map((m, idx) => ({ m, idx }))
+    .filter(item => item.m.channel === sec.id);
+
+  editorEl.innerHTML = `
+    <div class="topbar">
+      <div class="row" style="margin-top:0">
+        <span class="badge ${isOn ? "on" : "off"}">${isOn ? "مفعّل" : "متوقف"}</span>
+        <strong>تعديل بطاقة القسم</strong>
+      </div>
+    </div>
+    <div class="row">
+      <span>الاسم:</span>
+      <input type="text" value="${escapeAttr(sec.name || "")}" onchange="CFG.sections['${sec.id}'].name=this.value; refreshSectionSelector();" style="width:170px" />
+      <span>العنوان:</span>
+      <input type="text" value="${escapeAttr(sec.title || "")}" onchange="CFG.sections['${sec.id}'].title=this.value" style="flex:1;min-width:200px" />
+      <span>اللون:</span>
+      <input type="color" value="${hexColor}" onchange="CFG.sections['${sec.id}'].color=parseInt(this.value.slice(1),16)" style="width:52px;padding:3px" />
+    </div>
+    <div class="row">
+      <div style="flex:1;min-width:250px">${imageEditorHtml("sec." + sec.id + ".thumbnail", "صورة مربعة (Thumbnail)")}</div>
+      <div style="flex:1;min-width:250px">${imageEditorHtml("sec." + sec.id + ".image", "صورة سفلية (Image)")}</div>
+    </div>
+  `;
+
+  document.getElementById("sectionTasksCount").textContent = sectionMsgs.length;
+  listEl.innerHTML = "";
+  sectionMsgs.forEach(({ m, idx }) => {
+    const msgOn = m.enabled !== false;
+    const isAll = m.days === "all";
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="topbar">
+        <div class="row" style="margin-top:0">
+          <span class="badge ${msgOn ? "on" : "off"}">${msgOn ? "مفعّلة" : "متوقفة"}</span>
+          <input type="text" value="${escapeAttr(m.taskName || "")}" onchange="CFG.weeklyMessages[${idx}].taskName=this.value" style="width:220px" />
+        </div>
+        <div class="row" style="margin-top:0">
+          <button type="button" class="amber" onclick="CFG.weeklyMessages[${idx}].enabled=${!msgOn}; renderActiveSectionHub();">${msgOn ? "إيقاف" : "تشغيل"}</button>
+          <button type="button" class="gray" onclick="testWeekly(${idx})">اختبار</button>
+          <button type="button" class="red" onclick="delWeekly(${idx})">حذف</button>
+        </div>
+      </div>
+      <div class="row">
+        <span>القسم:</span>
+        <select onchange="CFG.weeklyMessages[${idx}].channel=this.value; renderActiveSectionHub();">${sectionOptionsHtml(m.channel)}</select>
+        <label><input type="checkbox" ${isAll ? "checked" : ""} onchange="toggleAllDays(${idx}, this.checked)" /> كل الأيام</label>
+        <span>الأوقات:</span>
+        <input type="text" value="${escapeAttr((m.times || []).join(", "))}" onchange="CFG.weeklyMessages[${idx}].times=this.value.split(',').map(s=>s.trim()).filter(Boolean)" style="width:160px" />
+      </div>
+      <div class="row" style="${isAll ? "opacity:0.45;pointer-events:none" : ""}">
+        ${DAY_NAMES.map((d, dn) => `<label><input type="checkbox" ${Array.isArray(m.days) && m.days.includes(dn) ? "checked" : ""} onchange="toggleDay(${idx}, ${dn}, this.checked)" /> ${d}</label>`).join("")}
+      </div>
+      <div class="row"><textarea onchange="CFG.weeklyMessages[${idx}].text=this.value">${escapeHtml(m.text || "")}</textarea></div>
+    `;
+    listEl.appendChild(card);
+  });
+}
+
+function toggleActiveSection() { const s = CFG.sections && CFG.sections[ACTIVE_SECTION_ID]; if (s) { s.enabled = s.enabled === false; renderActiveSectionHub(); } }
+function addSection() {
+  const id = "sec_" + Date.now();
+  CFG.sections[id] = { id, name: "قسم جديد", title: "📌 قسم جديد", color: 0x3498DB, enabled: true, thumbnail: "", image: "" };
+  ACTIVE_SECTION_ID = id; refreshSectionSelector(); renderAll();
+}
+function deleteActiveSection() {
+  if (Object.keys(CFG.sections).length <= 1) return alert("يجب الإبقاء على قسم واحد على الأقل");
+  delete CFG.sections[ACTIVE_SECTION_ID];
+  ACTIVE_SECTION_ID = Object.keys(CFG.sections)[0];
+  refreshSectionSelector(); renderAll();
+}
+function toggleAllDays(idx, checked) { CFG.weeklyMessages[idx].days = checked ? "all" : [1]; renderActiveSectionHub(); }
+function toggleDay(idx, dn, checked) {
+  let arr = Array.isArray(CFG.weeklyMessages[idx].days) ? CFG.weeklyMessages[idx].days.slice() : [];
+  if (checked && !arr.includes(dn)) arr.push(dn);
+  if (!checked) arr = arr.filter(x => x !== dn);
+  CFG.weeklyMessages[idx].days = arr;
+}
+function addTaskToActiveSection() {
+  CFG.weeklyMessages.unshift({ id: "m_" + Date.now(), taskName: "مهمة جديدة", enabled: true, days: "all", times: ["09:00"], channel: ACTIVE_SECTION_ID || "events", thumbnail: "", image: "", text: "تنبيه جديد في الموعد المحدد." });
+  renderActiveSectionHub();
+}
+function delWeekly(idx) { CFG.weeklyMessages.splice(idx, 1); renderActiveSectionHub(); }
+function testWeekly(idx) { const m = CFG.weeklyMessages[idx]; sendTestPayload({ id: m.id, channel: m.channel, text: m.text, thumbnail: m.thumbnail || "", image: m.image || "" }); }
+
+function renderGollion() {
+  const list = document.getElementById("gollionList");
+  list.innerHTML = "";
+  const arr = CFG.gollionMessages || [];
+  document.getElementById("gollionCount").textContent = arr.length;
+  arr.forEach((g, idx) => {
+    const isOn = g.enabled !== false;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="topbar">
+        <div class="row" style="margin-top:0">
+          <span class="badge ${isOn ? "on" : "off"}">${isOn ? "مفعّلة" : "متوقفة"}</span>
+          <input type="text" value="${escapeAttr(g.taskName || "")}" onchange="CFG.gollionMessages[${idx}].taskName=this.value" style="width:220px" />
+          <span>الإزاحة:</span>
+          <input type="number" value="${Number(g.offset || 0)}" onchange="CFG.gollionMessages[${idx}].offset=Number(this.value)" style="width:90px" />
+        </div>
+        <div class="row" style="margin-top:0">
+          <button type="button" class="amber" onclick="CFG.gollionMessages[${idx}].enabled=${!isOn}; renderGollion();">${isOn ? "إيقاف" : "تشغيل"}</button>
+          <button type="button" class="gray" onclick="testGollion(${idx})">اختبار</button>
+          <button type="button" class="red" onclick="delGollion(${idx})">حذف</button>
+        </div>
+      </div>
+      <div class="row">
+        <span>القسم:</span>
+        <select onchange="CFG.gollionMessages[${idx}].channel=this.value">${sectionOptionsHtml(g.channel || "gollion")}</select>
+      </div>
+      <div class="row"><textarea onchange="CFG.gollionMessages[${idx}].text=this.value">${escapeHtml(g.text || "")}</textarea></div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function addGollion() {
+  CFG.gollionMessages.push({ id: "g_" + Date.now(), taskName: "تنبيه فخ الغوليون", enabled: true, offset: 900, channel: "gollion", thumbnail: "", image: "", text: "🔥 تنبيه فخ الغوليون!" });
+  renderGollion();
+}
+function delGollion(idx) { CFG.gollionMessages.splice(idx, 1); renderGollion(); }
+function testGollion(idx) { const g = CFG.gollionMessages[idx]; sendTestPayload({ id: g.id, channel: g.channel || "gollion", text: g.text, thumbnail: g.thumbnail || "", image: g.image || "" }); }
+
+function renderHeart() {
+  const heart = CFG.allianceHeart || {};
+  document.getElementById("heartEnabled").checked = heart.enabled !== false;
+  document.getElementById("heartOffset").value = Number(heart.offsetFromGollionStart ?? 890);
+  document.getElementById("heartEmptyInterval").value = Number(heart.emptyAlertIntervalMinutes ?? 300);
+  const pool = Array.isArray(heart.pool) ? heart.pool : [];
+  document.getElementById("heartPoolCount").textContent = pool.length;
+  document.getElementById("heartPoolText").value = pool.join("\n");
+  document.getElementById("heartWinTemplate").value = heart.winTemplate || "";
+  const chSel = document.getElementById("heartEmptyChannelId");
+  const heartChannels = (CFG.channels || []).filter(c => c.sectionId === "heart");
+  const listForSelect = heartChannels.length > 0 ? heartChannels : (CFG.channels || []);
+  chSel.innerHTML = listForSelect.map(c => `<option value="${escapeAttr(c.id)}" ${c.id === heart.emptyAlertChannelId ? "selected" : ""}>${escapeHtml(c.name || c.id)}</option>`).join("");
+  document.getElementById("heartThumbEditor").innerHTML = imageEditorHtml("heart.thumbnail", "صورة مربعة لقلب التحالف");
+  document.getElementById("heartImageEditor").innerHTML = imageEditorHtml("heart.image", "صورة سفلية لقلب التحالف");
+  const winners = Array.isArray(heart.winners) ? heart.winners : [];
+  document.getElementById("heartWinnersCount").textContent = winners.length;
+  const wList = document.getElementById("heartWinnersList");
+  wList.innerHTML = winners.length === 0
+    ? '<div class="muted">لا يوجد فائزون مسجلون بعد.</div>'
+    : winners.map(w => `<div class="winner-item"><strong>❤️ ${escapeHtml(w.name)}</strong><span class="muted">${escapeHtml(w.wonAt ? new Date(w.wonAt).toLocaleString("ar-SA") : "")}</span></div>`).join("");
+}
+
+function syncHeartFormToCfg() {
+  const poolLines = document.getElementById("heartPoolText").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  CFG.allianceHeart = Object.assign({}, CFG.allianceHeart || {}, {
+    enabled: document.getElementById("heartEnabled").checked,
+    offsetFromGollionStart: Number(document.getElementById("heartOffset").value ?? 890),
+    emptyAlertIntervalMinutes: Number(document.getElementById("heartEmptyInterval").value ?? 300),
+    emptyAlertChannelId: document.getElementById("heartEmptyChannelId").value || "ch_heart",
+    pool: poolLines,
+    winTemplate: document.getElementById("heartWinTemplate").value
+  });
+}
+
+async function drawHeartNow(sendToDiscord) {
+  syncHeartFormToCfg();
+  const qs = "user=" + encodeURIComponent(USER) + "&pass=" + encodeURIComponent(PASS);
+  await fetch("/api/config?" + qs, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(CFG) });
+  const r = await fetch("/api/heart/draw?" + qs, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sendToDiscord }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) return alert(d.error || "تعذر السحب");
+  if (d.config) CFG = d.config;
+  renderHeart();
+  alert("تم اختيار الفائز: " + d.winner);
+}
+
+function renderChannels() {
+  const list = document.getElementById("channelsList");
+  list.innerHTML = "";
+  (CFG.channels || []).forEach((ch, idx) => {
+    const isOn = ch.enabled !== false;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="topbar">
+        <div class="row" style="margin-top:0">
+          <span class="badge ${isOn ? "on" : "off"}">${isOn ? "مفعّلة" : "متوقفة"}</span>
+          <input type="text" value="${escapeAttr(ch.name || "")}" onchange="CFG.channels[${idx}].name=this.value" style="width:200px" />
+        </div>
+        <div class="row" style="margin-top:0">
+          <button type="button" class="amber" onclick="CFG.channels[${idx}].enabled=${!isOn}; renderChannels();">${isOn ? "إيقاف" : "تشغيل"}</button>
+          <button type="button" class="red" onclick="delChannel(${idx})">حذف</button>
+        </div>
+      </div>
+      <div class="row">
+        <input type="text" value="${escapeAttr(ch.webhook || "")}" placeholder="رابط Webhook" onchange="CFG.channels[${idx}].webhook=this.value.trim()" style="flex:1;min-width:260px" />
+        <span>القسم:</span>
+        <select onchange="CFG.channels[${idx}].sectionId=this.value">${sectionOptionsHtml(ch.sectionId || "events")}</select>
+        <span>رسالة محددة:</span>
+        <select onchange="CFG.channels[${idx}].taskId=this.value">${allTasksOptionsHtml(ch.taskId || "")}</select>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function addChannel() {
+  CFG.channels = CFG.channels || [];
+  CFG.channels.push({ id: "ch_" + Date.now(), name: "قناة جديدة", webhook: "", sectionId: ACTIVE_SECTION_ID || "events", taskId: "", enabled: true });
+  renderChannels();
+}
+function delChannel(idx) { CFG.channels.splice(idx, 1); renderChannels(); }
+
+async function sendTestPayload(payload) {
+  const qs = "user=" + encodeURIComponent(USER) + "&pass=" + encodeURIComponent(PASS);
+  await fetch("/api/test?" + qs, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  alert("تم إرسال رسالة الاختبار");
+}
+
+async function saveAll() {
+  if (document.getElementById("heartPoolText")) syncHeartFormToCfg();
+  CFG.auth = {
+    username: document.getElementById("authUser").value.trim() || "admin",
+    password: document.getElementById("authPass").value || PASS
+  };
+  CFG.gollionStart = document.getElementById("gollionStart").value.trim();
+  const qs = "user=" + encodeURIComponent(USER) + "&pass=" + encodeURIComponent(PASS);
+  const r = await fetch("/api/config?" + qs, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(CFG) });
+  if (!r.ok) return alert("حدث خطأ أثناء الحفظ");
+  const res = await r.json();
+  if (res.config) CFG = res.config;
+  USER = CFG.auth.username;
+  PASS = CFG.auth.password;
+  renderHeart();
+  alert("تم حفظ كافة التعديلات بنجاح");
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function escapeAttr(s) {
+  return escapeHtml(s).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+</script>
+</body>
+</html>`;
 }
